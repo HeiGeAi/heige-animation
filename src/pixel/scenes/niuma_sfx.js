@@ -1,10 +1,10 @@
 // pixel/scenes/niuma_sfx.js: the sound effects of V076 「牛马才是老板最顺手的大模型」 (niuma.js, niuma_b.js, niuma_c.js),
 // for tools/video/mix.mjs. A cue is a phrase, a phrase with an offset ('phrase+0.3') or a time ('@0.15'). The film as
-// delivered raises the voice 15 dB (held under a limiter so it can't clip), lays Blake's song 千年之后 under it and
-// brings these effects down 5 dB (Blake, 2026-11-21). A shot cuts in .15 s before its phrase, and a slam lands
+// delivered raises the voice 15 dB (held under a limiter so it can't clip), lays Blake's own BGM (黑哥专用BGM.mp3) under
+// it and brings these effects down 5 dB (Blake, 2026-11-21). A shot cuts in .15 s before its phrase, and a slam lands
 // about .2 s after it starts, so most hits sit at the slam's offset plus .2.
 //   node tools/video/mix.mjs src/pixel/scenes/niuma_data.js src/pixel/scenes/niuma_sfx.js out/video/niuma/voice.mp3 out/video/manong/sfx out/video/niuma/picture.mp4 <out.mp4>
-//     --bgm=<千年之后.mp3> --voice-db=15 --voice-limit=-3 --sfx-db=-5 --limit=-2.5 --abr=320k
+//     --bgm=<黑哥专用BGM.mp3> --voice-db=15 --voice-limit=-3 --sfx-db=-5 --limit=-2.8 --abr=320k
 var NIUMA_DIR = window.NIUMA_DIR = [
   // transitions: slide, iris, zoom and wipe whoosh; whips whoosh harder; glitch and pixelate crackle; cuts and dissolves stay silent
   ...['老板最顺手的大模型', '你看老板嘴上天天喊拥抱', '置顶的工作群就是现成的接口', '周一到周五塞工位上本地部署', '连他妈预训练经费都替公司省了',
