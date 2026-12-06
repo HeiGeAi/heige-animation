@@ -109,7 +109,7 @@
       model('deepseek', 73.8, G + 2, 46.8, 'proud', t, { k: .024, flip: true, tag: '晒线上真实运营数据' });
     },
     ui: (c, t) => {
-      tagUI(c, '12 月 1 号晚 · DeepSeek 不吹跑分 直接晒线上真实营收', 1, '#72C9FE');
+      tagUI(c, '12 月 1 号晚 · DeepSeek 不吹跑分 直接晒线上实测数据', 1, '#72C9FE');
       worldVideo(c, t, S04 + .12, S05 - .08, {
         key: 'v01_cctv_98k',
         x: 545, y: 475, w: 920,
@@ -139,8 +139,8 @@
     ],
     lights: () => VX.light(68, G + 6, 44, WARM, 14, 1.4),
     act: t => {
-      model('deepseek', 60.6, G + 1, 46.6, 'determined', t, { k: .024, tag: '国产卡：118元/小时' });
-      clawd(75.4, G + 1, 46.6, { ...feel('smug', t), flip: true }, { k: .019, tag: '国外旗舰卡：318元/小时' });
+      model('deepseek', 60.6, G + 1, 46.6, 'determined', t, { k: .024, tag: '国产卡单卡折算：118' });
+      clawd(75.4, G + 1, 46.6, { ...feel('smug', t), flip: true }, { k: .019, tag: '国外旗舰卡折算：318' });
       if (t >= T_118) prop(62.2, G + 3.6 + Math.sin(t * 5) * .1, 46.2, 'coin', { k: .034 });
       if (t >= T_318) {
         prop(73.8, G + 3.4, 46.2, 'coin', { k: .034 });
@@ -149,7 +149,7 @@
       }
     },
     ui: (c, t) => {
-      tagUI(c, '官方一手数据表 · 按闲时价折算每卡每小时营收对比', 1, '#FFD43B');
+      tagUI(c, '官方一手数据表 · 线上真实大流量单卡实测产出对比', 1, '#FFD43B');
       worldScreen(c, t, S05 + .08, S06 - .08, {
         key: 's01_table',
         x: 960, y: 495, w: 660, maxH: 680,
@@ -174,14 +174,14 @@
     ],
     lights: () => VX.light(68, G + 5, 47, ALARM, 14, 1.45),
     act: t => {
-      ppl(65.8, G + 2, 46.8, '路人', 'panic', t, { shake: true, tag: '乍一看：完了？少挣快三倍！', tagCol: '#FF7B73' });
+      ppl(65.8, G + 2, 46.8, '路人', 'panic', t, { shake: true, tag: '乍一看：完了？差了快三倍！', tagCol: '#FF7B73' });
       heige(70.2, G + 2, 46.8, { ...feel('surprised', onTwos(t)), view: 'q', flip: true, poseR: 'wave' }, { tag: '先别急着下结论！' });
       const hy = t >= T_HAMMER ? lerp(G + 7.5, G + 3.0, sm(seg01(t, T_HAMMER - .12, T_HAMMER + .08))) : G + 7.5;
       if (t >= T_HAMMER - .15) prop(68.0, hy, 46.6, 'hammer', { k: .052 });
       if (t >= T_HAMMER) burst(t, T_HAMMER, 68.0, G + 2.6, 46.4, [255, 90, 90], 28);
     },
     ui: (c, t) => {
-      tagUI(c, '第一眼错觉 · 118 块 vs 318 块 差了快三倍？', 1, '#FF5A5A');
+      tagUI(c, '第一眼错觉 · 118 vs 318 单卡差了快三倍？', 1, '#FF5A5A');
       if (t >= T_HAMMER - .05) slam(c, t, T_HAMMER - .05, '这还打个锤子啊？！', 200, 92, '#FF5A5A', S07 - T_HAMMER + .08, .03);
     },
   });
@@ -281,7 +281,7 @@
     ],
     lights: () => VX.light(109, G + 6, 43, WARM, 15, 1.45),
     act: t => {
-      heige(114.2, G + 1, 45.8, { ...feel('proud', onTwos(t)), view: 'q', flip: true, poseR: 'cheer' }, { tag: '扛住重活还能赚钱！' });
+      heige(114.2, G + 1, 45.8, { ...feel('proud', onTwos(t)), view: 'q', flip: true, poseR: 'cheer' }, { tag: '扛住十万词元重活！' });
       model('deepseek', 117.0, G + 1, 45.4, 'happy', t, { k: .024, flip: true, tag: '商业化实测跑通' });
       if (t >= T_EARN) {
         orbitSparks(t, 114.2, G + 2.6, 45.8, 1.2, [255, 212, 59], 8, 3.6, .08);
@@ -289,7 +289,7 @@
       }
     },
     ui: (c, t) => {
-      tagUI(c, '商业闭环验证 · 真实海量流量下既稳又赚钱', 1, '#FFD43B');
+      tagUI(c, '商用压测验证 · 真实海量流量下既稳又划算', 1, '#FFD43B');
       worldVideo(c, t, T_MONEY, S10 - .08, {
         key: 'v03_yicai_rack',
         x: 560, y: 475, w: 940,
@@ -297,7 +297,7 @@
         badge: '第一财经 1080p 实拍',
         title: '高密度国产算力机柜阵列 · 面向大规模推理时代',
       });
-      if (t >= T_EARN) stamp(c, t, T_EARN, '商业跑通赚钱！', 1470, 235, '#FFD43B', S10 - T_EARN + .08);
+      if (t >= T_EARN) stamp(c, t, T_EARN, '商用实测跑通！', 1470, 235, '#FFD43B', S10 - T_EARN + .08);
     },
   });
   sfx(T_EARN, 'levelup', -8);

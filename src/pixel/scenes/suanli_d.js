@@ -42,12 +42,12 @@
     lights: () => VX.light(104, G + 5, 89, WARM, 13, 1.3),
     act: t => {
       clawd(101.4, G + 1, 89.2, { ...feel('smug', t) }, { k: .019, tag: '国外顶尖模型（现成答案）' });
-      ppl(106.4, G + 1, 89.2, '路人', t >= T_SCORE ? 'cheer' : 'talk', t, { flip: true, tag: t >= T_SCORE ? '几个月速成高分！' : '照抄现成答案喂自家 AI', tagCol: '#FF9F43' });
+      ppl(106.4, G + 1, 89.2, '路人', t >= T_SCORE ? 'cheer' : 'talk', t, { flip: true, tag: t >= T_SCORE ? '测试集跑分虚高！' : '照搬外部输出微调自家 AI', tagCol: '#FF9F43' });
       prop(103.9, G + 2.8, 89.0, 'scroll', { k: .034 });
       if (t >= T_SCORE) prop(106.4, G + 4.4 + Math.sin(t * 6) * .10, 89.0, 'trophy', { k: .038 });
     },
     ui: (c, t) => {
-      tagUI(c, '一秒听懂“模型蒸馏” · 拿别人的现成答案回来背 短期快速刷高分', 1, '#FF9F43');
+      tagUI(c, '一秒看懂“模型蒸馏” · 拿外部模型现成输出微调 短期刷高测试跑分', 1, '#FF9F43');
     },
   });
   sfx(T_SCORE, 'coin', -9);
@@ -94,7 +94,7 @@
     act: t => {
       ppl(98.6, G + 1, 89.2, '工程师', 'panic', t, { shake: t >= T_CONFUSE, tag: '研发团队彻底懵了！', tagCol: '#FF7B73' });
       prop(101.2, G + 2.8, 88.8, 'trophy', { k: .038 });
-      ppl(103.8, G + 1, 89.2, '工程师', 'shock', t, { flip: true, tag: '底座做好了？还是背答案蒙的？', tagCol: '#FF7B73' });
+      ppl(103.8, G + 1, 89.2, '工程师', 'shock', t, { flip: true, tag: '底座做好了？还是微调数据凑的？', tagCol: '#FF7B73' });
       if (t >= T_CONFUSE) bubble(98.6, G + 3.2, 89.2, '根本没法归因排查啊？！', t, T_CONFUSE, T_GUESS - .3);
     },
     ui: (c, t) => {
@@ -112,8 +112,8 @@
         });
       } else {
         yellowHammer(c, t, T_GUESS - .35, S30 - .08,
-          '路线铁律 02 · 拒绝虚假高分',
-          '靠背现成答案只会废掉自家研发团队',
+          '路线铁律 02 · 拒绝跑分捷径',
+          '依赖外部现成输出只会干扰底层研发归因',
           '死磕底层自研才攒得出真本事！');
       }
     },
@@ -160,7 +160,7 @@
     lights: () => VX.light(104, G + 7, 87, WARM, 16, 1.5),
     act: t => {
       heige(97.2, G + 1, 88.8, { ...feel('happy', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '一步一个脚印！' });
-      model('deepseek', 104.0, G + 3, 85.8, 'happy', t, { k: .023, tag: '国产卡真赚钱' });
+      model('deepseek', 104.0, G + 3, 85.8, 'happy', t, { k: .023, tag: '商用成本跑通' });
       model('doubao', 108.0, G + 4, 85.8, 'excited', t, { k: .024, flip: true, tag: '死磕底层自研' });
       label(100.0, G + 2.4, 86.2, '① 勉强能用', 26, '#FAF6EE', t, S31, S32);
       label(104.0, G + 2.4, 86.2, '② 好用抗造', 28, '#72C9FE', t, AT('字节也放弃抄近道'), S32);

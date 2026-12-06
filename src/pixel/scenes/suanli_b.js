@@ -68,8 +68,8 @@
     ],
     lights: () => VX.light(146, G + 6, 44, WARM, 15, 1.45),
     act: t => {
-      model('deepseek', 146.0, G + 1, 48.2, 'proud', t, { k: .024, tag: '学霸 DeepSeek：直接拍出解题步骤！' });
-      ppl(142.6, G + 1, 48.4, '工程师', 'cheer', t, { tag: '直接照着抄！省大劲了！', tagCol: '#FFD43B' });
+      model('deepseek', 146.0, G + 1, 48.2, 'proud', t, { k: .024, tag: 'DeepSeek 开源：直接公开核心优化代码！' });
+      ppl(142.6, G + 1, 48.4, '工程师', 'cheer', t, { tag: '全行业直接复用！少走弯路！', tagCol: '#FFD43B' });
       heige(149.4, G + 1, 48.4, { ...feel('happy', onTwos(t)), view: 'q', flip: true, poseL: 'point' }, { tag: '不用摸黑踩坑了' });
       prop(146.0, G + 3.4, 47.8, 'scroll', { k: .038 });
       if (t >= AT('往桌上一拍')) burst(t, AT('往桌上一拍'), 146.0, G + 3.2, 47.8, [255, 212, 59], 24);
@@ -104,12 +104,12 @@
     ],
     lights: () => VX.light(66.5, G + 5, 85, WARM, 12, 1.3),
     act: t => {
-      heige(63.8, G + 1, 84.8, { ...feel('thinking', onTwos(t)), view: 'q', poseR: 'chin' }, { tag: '单卡少挣 凭啥反而划算？' });
+      heige(63.8, G + 1, 84.8, { ...feel('thinking', onTwos(t)), view: 'q', poseR: 'chin' }, { tag: '单卡有差距 凭啥反而划算？' });
       ppl(69.2, G + 1, 84.8, '老板', 'talk', t, { flip: true, tag: '算总成本的老板' });
       prop(66.5, G + 2.8 + Math.sin(t * 4) * .08, 84.2, 'scales', { k: .042 });
     },
     ui: (c, t) => {
-      tagUI(c, '关键追问 · 单张卡少挣一大截 为什么商业上反而划算？', 1, '#FFD43B');
+      tagUI(c, '关键追问 · 单卡性能有差距 为什么算总成本反而划算？', 1, '#FFD43B');
     },
   });
   sfx(S14 + .1, 'chat', -10);
@@ -203,7 +203,7 @@
         x: 1425, y: 485, w: 810, maxH: 560,
         border: '#FFD43B',
         badge: '成本结构拆解',
-        title: '117.9元 vs 318.1元：硬件采购与电费散热全周期总账',
+        title: '117.9 vs 318.1：硬件采购与电费散热全周期成本拆解',
       });
     },
   });
