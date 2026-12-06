@@ -25,11 +25,15 @@
   }
   const VID = {};
   for (const [k, meta] of Object.entries(MEDIA.videos || {})) {
-    const im = document.createElement('img');
-    im.src = meta.src;
-    im.style.display = 'none';
-    document.body.appendChild(im);
-    VID[k] = { ...meta, im };
+    const pages = meta.pages || (meta.src ? [meta.src] : []);
+    const ims = pages.map(src => {
+      const im = document.createElement('img');
+      im.src = src;
+      im.style.display = 'none';
+      document.body.appendChild(im);
+      return im;
+    });
+    VID[k] = { ...meta, ims, im: ims[0] };
   }
 
   const AMBER = [1, .72, .40], WARM = [1, .80, .54], ALARM = [1, .28, .28], ICE = [.46, .74, 1], ROSE = [1, .52, .72];
@@ -601,11 +605,11 @@
     c.restore();
   }
 
-  // 3D 世界锚定真实电视新闻视频 IMAX 播放器（实时动态播央视/第一财经新闻画面！）
+  // 3D 世界锚定真实电视新闻视频 IMAX 播放器（原生 30fps 逐帧丝滑播放央视/第一财经新闻画面！）
   function worldVideo(c, t, t0, t1, o) {
     const a = fadeIO(t, t0, t1, .20, .20);
     const v = VID[o.key];
-    if (a <= 0 || !v || !v.im || !v.im.naturalWidth) return;
+    if (a <= 0 || !v || !v.ims || !v.ims.length) return;
     const w = o.w || 860;
     const vw = w - 32, vh = Math.round(vw * v.fh / v.fw);
     const h = vh + 80;
@@ -620,8 +624,13 @@
     cy = Math.max(h / 2 + 102, Math.min(898 - h / 2, cy));
     const popK = .94 + .06 * sm(seg01(t, t0, t0 + .26));
     const startOff = o.offset || 0;
-    const idx = Math.floor((Math.max(0, t - t0) + startOff) * v.fps) % Math.max(1, v.count);
-    const sx = (idx % v.cols) * v.fw, sy = Math.floor(idx / v.cols) * v.fh;
+    const rawIdx = Math.max(0, Math.floor((Math.max(0, t - t0) + startOff + 1e-4) * v.fps));
+    const idx = rawIdx < v.count ? rawIdx : (rawIdx % Math.max(1, v.count));
+    const perPage = v.perPage || v.count;
+    const pageIm = v.ims[Math.floor(idx / perPage)] || v.ims[0];
+    if (!pageIm || !pageIm.naturalWidth) return;
+    const localIdx = idx % perPage;
+    const sx = (localIdx % v.cols) * v.fw, sy = Math.floor(localIdx / v.cols) * v.fh;
 
     c.save();
     if (o.beamFrom) {
@@ -653,7 +662,7 @@
     const tSz = tW > maxTW ? Math.max(16, Math.floor(22 * maxTW / tW)) : 22;
     outlined(c, o.title || '', titleX, y0 + 31, tSz, '#FAF6EE', { align: 'left', lw: 0, shadow: false });
     c.imageSmoothingEnabled = true;
-    c.drawImage(v.im, sx, sy, v.fw, v.fh, x0 + 16, y0 + 60, vw, vh);
+    c.drawImage(pageIm, sx, sy, v.fw, v.fh, x0 + 16, y0 + 60, vw, vh);
     c.strokeStyle = '#364468'; c.lineWidth = 2; c.strokeRect(x0 + 16, y0 + 60, vw, vh);
     // 底部视频进度细条
     const prog = ((t - t0) % Math.max(1, t1 - t0)) / Math.max(1, t1 - t0);

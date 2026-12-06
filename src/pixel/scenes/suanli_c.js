@@ -48,8 +48,7 @@
     ui: (c, t) => {
       tagUI(c, '12 月 3 号 · 字节 Seed 管理层首次公开分享技术路线', 1, '#72C9FE');
       worldVideo(c, t, S21 + .1, S22 - .08, {
-        key: 'v09_cctv_bytedance',
-        offset: 0,
+        key: 'v09a_cctv_bytedance',
         x: 525, y: 385, w: 820,
         border: '#72C9FE',
         badge: '央视焦点访谈',
@@ -116,13 +115,12 @@
         const u = ((t * .7 + i * .2) % 1);
         prop(lerp(132.5, 143.0, u), G + 3.0, 81.5, 'ore', { k: .028 });
       }
-      heige(142.2, G + 1, 86.5, { ...feel('surprised', onTwos(t)), view: 'q', flip: true, poseL: 'point' }, { tag: '200T 里至少一半是 AI 生成！' });
+      heige(140.8, G + 1, 86.5, { ...feel('surprised', onTwos(t)), view: 'q', flip: true, poseL: 'point' }, { tag: '200T 里至少一半是 AI 生成！' });
     },
     ui: (c, t) => {
       tagUI(c, '大实话 #2 · 海外顶尖大厂近 200T 训练数据 至少一半是合成数据', 1, '#72C9FE');
       worldVideo(c, t, S23 + .1, T_SIFT - .06, {
-        key: 'v09_cctv_bytedance',
-        offset: 16,
+        key: 'v09b_cctv_bytedance',
         x: 525, y: 465, w: 860,
         border: '#72C9FE',
         badge: '央视实拍研发一线',
