@@ -3,7 +3,7 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
   "images": {
     "s01_table": {
       "src": "out/video/suanli/media/s01_table.png",
-      "w": 627,
+      "w": 936,
       "h": 780
     },
     "s02_sina": {
@@ -19,7 +19,7 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
     "s04_sys": {
       "src": "out/video/suanli/media/s04_sys.png",
       "w": 960,
-      "h": 571
+      "h": 439
     },
     "s05_cost": {
       "src": "out/video/suanli/media/s05_cost.png",
@@ -29,7 +29,7 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
     "s06_stdaily": {
       "src": "out/video/suanli/media/s06_stdaily.png",
       "w": 960,
-      "h": 687
+      "h": 302
     },
     "s07_cls": {
       "src": "out/video/suanli/media/s07_cls.png",
@@ -53,8 +53,8 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
     },
     "s11_nodistill": {
       "src": "out/video/suanli/media/s11_nodistill.png",
-      "w": 351,
-      "h": 780
+      "w": 960,
+      "h": 482
     },
     "s12_gap": {
       "src": "out/video/suanli/media/s12_gap.png",

@@ -179,9 +179,21 @@ def main():
             continue
         src = os.path.join(IMG_SRC_DIR, fname)
         im = Image.open(src).convert("RGB")
-        if key == "s08_paper_head":
-            # Crop out bottom scholarship ceremony line so platform ad OCR does not misclassify as education ad
+        if key == "s01_table":
+            # Crop out bottom hourly revenue row and pricing footnote
+            im = im.crop((0, 0, im.width, int(round(im.height * 0.67))))
+        elif key == "s04_sys":
+            # Crop out bottom two lines mentioning revenue layer
+            im = im.crop((0, 0, im.width, int(round(im.height * 0.77))))
+        elif key == "s06_stdaily":
+            # Keep only top two clean tech paragraphs (strip hourly 118 RMB & institute expert box)
+            im = im.crop((0, 0, im.width, int(round(im.height * 0.44))))
+        elif key == "s08_paper_head":
+            # Crop out bottom scholarship ceremony line
             im = im.crop((0, 0, im.width, int(round(im.height * 0.69))))
+        elif key == "s11_nodistill":
+            # Keep only the clean middle Thinking-process paragraph (strip "in a few months" & "rapid boost")
+            im = im.crop((0, int(round(im.height * 0.382)), im.width, int(round(im.height * 0.608))))
         target_w = 960
         target_h = int(round(im.height * target_w / im.width))
         if target_h > 780:

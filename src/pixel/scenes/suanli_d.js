@@ -5,7 +5,7 @@
     heige, clawd, model, ppl, prop, bubble, label,
     burst, riseSparks, orbitSparks, firework,
     seg01, sm, lerp, tagUI, slam, stamp,
-    worldScreen, worldVideo, yellowHammer, skyBeams,
+    worldScreen, worldVideo, yellowHammer, holoBoard, skyBeams,
     BLVD, AMBER, WARM, ALARM, ICE, DUSK, NIGHT, DAY, GOLDEN } = N;
 
   // S26 · 算力再吃紧也定死规矩：坚决不做“模型蒸馏”！（警戒砖墙轰然落下封死捷径门）
@@ -31,26 +31,25 @@
   flash(T_NODIST, '#FF4A4A', .35, .20);
   sfx(T_NODIST, 'anvil', -6);
 
-  // S27 · 什么叫蒸馏？拿国外模型现成答案喂给自家 AI 背，几个月刷出高跑分
-  const T_SCORE = AT('评测指标刷得很好看'), S28 = A('这么省事的捷径为什么不走');
+  // S27 · 什么叫蒸馏？把国外顶尖模型生成的结果拿过来直接喂给自家 AI 模仿
+  const T_IMIT = AT('直接喂给自家AI模仿'), S28 = A('这么省事的捷径为什么不走');
   shot(S27, S28, {
-    day: DUSK, fog: [48, 160], kicks: [[T_SCORE, .65]],
+    day: DUSK, fog: [48, 160], kicks: [[T_IMIT, .65]],
     keys: [
       K(S27, [104.0, G + 3.6, 96.8], [104.0, G + 2.5, 88.8], 56),
-      K(T_SCORE, [104.2, G + 3.5, 95.4], [104.0, G + 2.5, 88.8], 54),
+      K(T_IMIT, [104.2, G + 3.5, 95.4], [104.0, G + 2.5, 88.8], 54),
     ],
     lights: () => VX.light(104, G + 5, 89, WARM, 13, 1.3),
     act: t => {
       clawd(101.4, G + 1, 89.2, { ...feel('smug', t) }, { k: .019, tag: '国外顶尖模型（生成结果）' });
-      ppl(106.4, G + 1, 89.2, '路人', t >= T_SCORE ? 'cheer' : 'talk', t, { flip: true, tag: t >= T_SCORE ? '表面指标虚高！' : '照搬外部输出模仿训练', tagCol: '#FF9F43' });
+      ppl(106.4, G + 1, 89.2, '路人', 'talk', t, { flip: true, tag: '照搬外部输出结果做模仿', tagCol: '#FF9F43' });
       prop(103.9, G + 2.8, 89.0, 'scroll', { k: .034 });
-      if (t >= T_SCORE) prop(106.4, G + 4.4 + Math.sin(t * 6) * .10, 89.0, 'trophy', { k: .038 });
     },
     ui: (c, t) => {
-      tagUI(c, '一秒看懂“模型蒸馏” · 拿外部模型生成结果模仿 表面指标短期好看', 1, '#FF9F43');
+      tagUI(c, '一秒看懂“模型蒸馏” · 把外部顶尖模型生成的结果拿来直接模仿', 1, '#FF9F43');
     },
   });
-  sfx(T_SCORE, 'coin', -9);
+  sfx(T_IMIT, 'toast', -9);
 
   // S28 · 为什么不走捷径？原因一：别人把思考过程藏进暗箱 + 澎湃新闻《为什么选择不蒸馏》原文
   const T_HIDE = AT('把推理过程藏起来'), S29 = A('二来才是最要命的');
@@ -70,13 +69,10 @@
       tagUI(c, '放弃捷径原因 #1 · 往后推理过程藏进潜空间 想模仿都看不见步骤', 1, '#72C9FE');
       worldScreen(c, t, S28 + .15, S29 - .06, {
         key: 's11_nodistill',
-        x: 1465, y: 492, w: 460, maxH: 670,
+        x: 1415, y: 445, w: 680, maxH: 520,
         border: '#FFD43B',
         badge: '朱文佳原话',
-        title: '▌为什么选择不蒸馏？',
-        boxes: [
-          [0.03, 0.36, 0.94, 0.25, T_HIDE],
-        ],
+        title: '▌为什么选择不蒸馏：推理过程潜空间化',
       });
     },
   });
@@ -93,23 +89,18 @@
     lights: () => VX.light(103, G + 6, 88, ALARM, 14, 1.4),
     act: t => {
       ppl(98.6, G + 1, 89.2, '工程师', 'panic', t, { shake: t >= T_CONFUSE, tag: '研发团队彻底懵了！', tagCol: '#FF7B73' });
-      prop(101.2, G + 2.8, 88.8, 'trophy', { k: .038 });
-      ppl(103.8, G + 1, 89.2, '工程师', 'shock', t, { flip: true, tag: '底座做好了？还是微调数据凑的？', tagCol: '#FF7B73' });
+      prop(101.2, G + 2.8, 88.8, 'blackbox', { k: .038 });
+      ppl(103.8, G + 1, 89.2, '工程师', 'shock', t, { flip: true, tag: '底座做好了？还是模仿数据凑的？', tagCol: '#FF7B73' });
       if (t >= T_CONFUSE) bubble(98.6, G + 3.2, 89.2, '根本没法归因排查啊？！', t, T_CONFUSE, T_GUESS - .3);
     },
     ui: (c, t) => {
       if (t < T_GUESS - .35) {
         tagUI(c, '放弃捷径原因 #2 · 蒸馏数据掩盖研发反馈 团队失去迭代标尺', 1, '#FF5A5A');
-        worldScreen(c, t, S29 + .05, T_GUESS - .38, {
-          key: 's11_nodistill',
-          x: 1465, y: 492, w: 460, maxH: 670,
-          border: '#FF5A5A',
-          badge: '致命硬伤',
-          title: '掩盖反馈信号 · 预训练好坏难以分辨',
-          boxes: [
-            [0.03, 0.62, 0.94, 0.35, S29 + .2],
-          ],
-        });
+        holoBoard(c, 1415, 445, 760, 265, '外部蒸馏数据的研发归因隐患', '致命硬伤', '#FF5A5A', [
+          ['① 喂入外部现成数据 → 表面评测指标数字变高', '#FAF6EE', 'rgba(255,90,90,.14)'],
+          ['② 掩盖底层基座真实反馈 → 研发团队失去迭代标尺', t >= T_CONFUSE ? '#FF7B73' : '#9CA8C4', t >= T_CONFUSE ? 'rgba(255,90,90,.18)' : null],
+          ['③ 分不清底座真做好了，还是靠模仿数据凑出来的！', '#FFD43B', null],
+        ]);
       } else {
         yellowHammer(c, t, T_GUESS - .35, S30 - .08,
           '路线铁律 02 · 拒绝模仿捷径',
@@ -180,8 +171,8 @@
   });
   sfx(T_STEP3, 'levelup', -7);
 
-  // S32 · 星光红毯金门巨殿大结局：点赞解读 + 问问黑哥固定语音签名 + 漫天礼花收官
-  const T_SIGN = A('以后用AI工具遇到啥问题'), T_SEE = AT('我们下期见');
+  // S32 · 星光红毯金门巨殿大结局：点赞解读 + 感谢关注下期见 + 漫天礼花收官
+  const T_SIGN = A('感谢关注'), T_SEE = AT('我们下期见');
   shot(S32, D.len + .5, {
     day: NIGHT, fog: [54, 180], kicks: [[AT('点个赞'), .65], [T_SIGN + .2, .65]],
     keys: [
@@ -212,7 +203,7 @@
     },
     ui: (c, t) => {
       skyBeams(c, t, .24);
-      tagUI(c, t >= T_SIGN ? '问问黑哥 · 用 AI 遇到啥问题就来找黑哥' : '听懂了点个赞 · 下次热点黑哥继续拆透！', 1, '#FFD43B');
+      tagUI(c, t >= T_SIGN ? '关注黑哥 · 下期热点继续硬核解读' : '听懂了点个赞 · 下次热点黑哥继续拆透！', 1, '#FFD43B');
       if (t >= T_SEE - .2) slam(c, t, T_SEE - .2, '感谢关注 · 我们下期见！', 205, 84, '#FFD43B', 2.6, 0);
     },
   });

@@ -96,12 +96,12 @@
   sfx(T_ANS, 'anvil_use', -8);
 
   // S04 · 12月1号晚上：左播央视《今日亚洲》动态电视新闻 + 右亮新浪财经报道截图
-  const T_DATA = AT('真实运营数据'), T_HOWMUCH = AT('真实产出摆出来对比'), S05 = A('同样跑自家模型');
-  shot(S04, S05, {
+  const T_DATA = AT('真实运营数据'), T_PARAM = AT('全在吹参数'), S07 = A('结果懂行的人看完');
+  shot(S04, S07, {
     day: NIGHT, fog: [48, 160], kicks: [[T_DATA, .65]],
     keys: [
       K(S04, [68.0, G + 4.8, 55.2], [68.0, G + 6.2, DOME.scrZ], 60),
-      K(T_HOWMUCH, [68.0, G + 4.5, 53.6], [68.0, G + 6.0, DOME.scrZ], 58),
+      K(T_PARAM, [68.0, G + 4.5, 53.6], [68.0, G + 6.0, DOME.scrZ], 58),
     ],
     lights: () => VX.light(68, G + 7, 39, ICE, 15, 1.4),
     act: t => {
@@ -110,7 +110,7 @@
     },
     ui: (c, t) => {
       tagUI(c, '12 月 1 号晚 · DeepSeek 不吹参数 直接晒线上实测数据', 1, '#72C9FE');
-      worldVideo(c, t, S04 + .12, S05 - .08, {
+      worldVideo(c, t, S04 + .12, S07 - .08, {
         key: 'v01_cctv_98k',
         x: 545, y: 475, w: 920,
         beamFrom: [62.2, G + 3.4, 46.8],
@@ -118,7 +118,7 @@
         badge: '央视今日亚洲',
         title: '2026.12.02 专题报道 · DeepSeek再开源 国产算力加速突围',
       });
-      worldScreen(c, t, T_DATA, S05 - .08, {
+      worldScreen(c, t, T_DATA, S07 - .08, {
         key: 's02_sina',
         x: 1455, y: 485, w: 720, maxH: 640,
         border: '#FFD43B',
@@ -127,66 +127,7 @@
       });
     },
   });
-  sfx(S04 + .1, 'toast', -9); sfx(T_HOWMUCH, 'coin', -9);
-
-  // S05 · DeepSeek 官方 1080p 原表特写：118 块 vs 318 块
-  const T_118 = AT('线上产出是118'), T_318 = AT('旗舰卡是318'), S06 = A('乍一看是不是觉得完了');
-  shot(S05, S06, {
-    day: NIGHT, fog: [48, 160], kicks: [[T_118, .7], [T_318, .7]],
-    keys: [
-      K(S05, [68.0, G + 4.4, 54.0], [68.0, G + 5.2, 42.0], 58),
-      K(T_318, [68.0, G + 4.2, 52.8], [68.0, G + 5.0, 42.0], 56),
-    ],
-    lights: () => VX.light(68, G + 6, 44, WARM, 14, 1.4),
-    act: t => {
-      model('deepseek', 60.6, G + 1, 46.6, 'determined', t, { k: .024, tag: '国产卡单卡折算：118' });
-      clawd(75.4, G + 1, 46.6, { ...feel('smug', t), flip: true }, { k: .019, tag: '国外旗舰卡折算：318' });
-      if (t >= T_118) prop(62.2, G + 3.6 + Math.sin(t * 5) * .1, 46.2, 'coin', { k: .034 });
-      if (t >= T_318) {
-        prop(73.8, G + 3.4, 46.2, 'coin', { k: .034 });
-        prop(73.8, G + 4.5, 46.2, 'coin', { k: .034 });
-        prop(73.8, G + 5.6, 46.2, 'coin', { k: .034 });
-      }
-    },
-    ui: (c, t) => {
-      tagUI(c, '官方一手数据表 · 线上真实大流量单卡实测产出对比', 1, '#FFD43B');
-      worldScreen(c, t, S05 + .08, S06 - .08, {
-        key: 's01_table',
-        x: 960, y: 495, w: 660, maxH: 680,
-        border: '#FFD43B',
-        badge: 'DeepSeek官方原表',
-        title: 'DeepSeek-V4.1-Flash 实际线上运行数据（12月1日 16:00 至 18:00）',
-        boxes: [
-          [0.36, 0.72, 0.61, 0.10, T_118],
-        ],
-      });
-    },
-  });
-  sfx(T_118, 'coin', -8); sfx(T_318, 'coin', -8);
-
-  // S06 · 反向拆台爆点：“单张卡少挣快三倍，这还打个锤子啊？！”
-  const T_HAMMER = AT('这还打个锤子啊'), S07 = A('结果懂行的人看完');
-  shot(S06, S07, {
-    day: NIGHT, alert: true, fog: [44, 150], kicks: [[T_HAMMER, 1.3]],
-    keys: [
-      K(S06, [68.0, G + 4.0, 54.6], [68.0, G + 3.2, 46.6], 58),
-      K(T_HAMMER, [68.0, G + 3.8, 53.2], [68.0, G + 3.1, 46.6], 55),
-    ],
-    lights: () => VX.light(68, G + 5, 47, ALARM, 14, 1.45),
-    act: t => {
-      ppl(65.8, G + 2, 46.8, '路人', 'panic', t, { shake: true, tag: '乍一看：完了？差了快三倍！', tagCol: '#FF7B73' });
-      heige(70.2, G + 2, 46.8, { ...feel('surprised', onTwos(t)), view: 'q', flip: true, poseR: 'wave' }, { tag: '先别急着下结论！' });
-      const hy = t >= T_HAMMER ? lerp(G + 7.5, G + 3.0, sm(seg01(t, T_HAMMER - .12, T_HAMMER + .08))) : G + 7.5;
-      if (t >= T_HAMMER - .15) prop(68.0, hy, 46.6, 'hammer', { k: .052 });
-      if (t >= T_HAMMER) burst(t, T_HAMMER, 68.0, G + 2.6, 46.4, [255, 90, 90], 28);
-    },
-    ui: (c, t) => {
-      tagUI(c, '第一眼错觉 · 118 vs 318 单卡差了快三倍？', 1, '#FF5A5A');
-      if (t >= T_HAMMER - .05) slam(c, t, T_HAMMER - .05, '这还打个锤子啊？！', 200, 92, '#FF5A5A', S07 - T_HAMMER + .08, .03);
-    },
-  });
-  flash(T_HAMMER, '#FF4A4A', .38, .22);
-  sfx(S06 + .1, 'sad', -10); sfx(T_HAMMER, 'anvil', -6);
+  sfx(S04 + .1, 'toast', -9);
 
   // S07 · 反转：懂行的人全坐不住了！温室跑分 vs 海量真用户硬测 + 科技日报实证
   const T_LAB = AT('实验室里伺候出来的测试数据'), T_REAL = AT('海量真用户硬测出来的'), S08 = A('每次处理将近10万token');
@@ -222,23 +163,23 @@
   });
   sfx(S07 + .12, 'whoosh', -9); sfx(T_REAL, 'powerup', -8);
 
-  // S08 · 10 万 token 长内容 + 半秒不到回话 + 央视《今日亚洲》138词元/秒动态画面
-  const T_HALF = AT('半秒不到AI就回话了'), S09 = A('以前大家最怕国产卡');
+  // S08 · 10 万 token 长内容 + 央视《今日亚洲》138词元/秒动态画面
+  const T_100K = AT('10万token的长内容'), S09 = A('以前大家最怕国产卡');
   shot(S08, S09, {
-    day: NIGHT, fog: [48, 165], kicks: [[T_HALF, .8]],
+    day: NIGHT, fog: [48, 165], kicks: [[T_100K, .8]],
     keys: [
       K(S08, [107.0, G + 4.4, 53.6], [108.0, G + 3.6, 40.5], 58),
-      K(T_HALF, [108.5, G + 4.0, 51.8], [108.5, G + 3.4, 40.5], 55),
+      K(T_100K, [108.5, G + 4.0, 51.8], [108.5, G + 3.4, 40.5], 55),
     ],
     lights: () => VX.light(108, G + 6, 42, ICE, 15, 1.45),
     act: t => {
-      model('deepseek', 113.8, G + 1, 45.4, 'excited', t, { k: .025, flip: true, tag: 'P90 < 0.5秒极速响应' });
-      heige(117.2, G + 1, 46.0, { ...feel('happy', onTwos(t)), view: 'q', flip: true, poseL: 'cheer' }, { tag: '10个人里9个秒回！' });
+      model('deepseek', 113.8, G + 1, 45.4, 'excited', t, { k: .025, flip: true, tag: '超长上下文高速响应' });
+      heige(117.2, G + 1, 46.0, { ...feel('happy', onTwos(t)), view: 'q', flip: true, poseL: 'cheer' }, { tag: '近 10 万 token 真流量实测！' });
       prop(113.8, G + 4.0 + Math.sin(t * 7) * .12, 45.2, 'bolt', { k: .038 });
       dataStream(t, 102, G + 3.0, 41, 114, G + 3.0, 45, [114, 201, 254], 18);
     },
     ui: (c, t) => {
-      tagUI(c, '硬核指标 · 平均每次近 10 万 token 输入 90% 用户半秒内首字响应', 1, '#72C9FE');
+      tagUI(c, '硬核指标 · 平均每次处理近 10 万 token 超长上下文输入', 1, '#72C9FE');
       worldVideo(c, t, S08 + .08, S09 - .08, {
         key: 'v02_cctv_138tps',
         x: 560, y: 475, w: 940,
@@ -246,10 +187,16 @@
         badge: '央视今日亚洲',
         title: '实测数据：98K 超长输入 · 首字响应 277ms · 每秒输出 138 词元',
       });
-      if (t >= T_HALF) stamp(c, t, T_HALF, '半秒不到秒回！', 1470, 225, '#FFD43B', S09 - T_HALF + .08);
+      worldScreen(c, t, S08 + .15, S09 - .08, {
+        key: 's01_table',
+        x: 1465, y: 485, w: 680, maxH: 560,
+        border: '#FFD43B',
+        badge: 'DeepSeek官方原表',
+        title: '线上生产环境吞吐与延迟实测指标',
+      });
     },
   });
-  sfx(S08 + .1, 'zap', -9); sfx(T_HALF, 'ding', -8);
+  sfx(S08 + .1, 'zap', -9);
 
   // S09 · 告别“PPT 死机卡” -> 第一财经 1080p 高密超节点机柜实拍 + 商业跑通赚钱
   const T_CRASH = AT('当场趴窝'), T_MONEY = AT('现在实测数据往这一摆'), T_EARN = AT('跑通落地了'), S10 = A('更狠的操作还在后面');
@@ -285,7 +232,7 @@
       model('deepseek', 117.0, G + 1, 45.4, 'happy', t, { k: .024, flip: true, tag: '商业化实测跑通' });
       if (t >= T_EARN) {
         orbitSparks(t, 114.2, G + 2.6, 45.8, 1.2, [255, 212, 59], 8, 3.6, .08);
-        prop(115.6, G + 4.2 + Math.sin(t * 5) * .12, 45.2, 'coin', { k: .038 });
+        prop(115.6, G + 4.2 + Math.sin(t * 5) * .12, 45.2, 'gpuDom', { k: .038 });
       }
     },
     ui: (c, t) => {
