@@ -32,7 +32,7 @@
   sfx(T_NODIST, 'anvil', -6);
 
   // S27 · 什么叫蒸馏？拿国外模型现成答案喂给自家 AI 背，几个月刷出高跑分
-  const T_SCORE = AT('刷出很高的跑分'), S28 = A('这么省事的捷径为什么不走');
+  const T_SCORE = AT('评测指标刷得很好看'), S28 = A('这么省事的捷径为什么不走');
   shot(S27, S28, {
     day: DUSK, fog: [48, 160], kicks: [[T_SCORE, .65]],
     keys: [
@@ -41,19 +41,19 @@
     ],
     lights: () => VX.light(104, G + 5, 89, WARM, 13, 1.3),
     act: t => {
-      clawd(101.4, G + 1, 89.2, { ...feel('smug', t) }, { k: .019, tag: '国外顶尖模型（现成答案）' });
-      ppl(106.4, G + 1, 89.2, '路人', t >= T_SCORE ? 'cheer' : 'talk', t, { flip: true, tag: t >= T_SCORE ? '测试集跑分虚高！' : '照搬外部输出微调自家 AI', tagCol: '#FF9F43' });
+      clawd(101.4, G + 1, 89.2, { ...feel('smug', t) }, { k: .019, tag: '国外顶尖模型（生成结果）' });
+      ppl(106.4, G + 1, 89.2, '路人', t >= T_SCORE ? 'cheer' : 'talk', t, { flip: true, tag: t >= T_SCORE ? '表面指标虚高！' : '照搬外部输出模仿训练', tagCol: '#FF9F43' });
       prop(103.9, G + 2.8, 89.0, 'scroll', { k: .034 });
       if (t >= T_SCORE) prop(106.4, G + 4.4 + Math.sin(t * 6) * .10, 89.0, 'trophy', { k: .038 });
     },
     ui: (c, t) => {
-      tagUI(c, '一秒看懂“模型蒸馏” · 拿外部模型现成输出微调 短期刷高测试跑分', 1, '#FF9F43');
+      tagUI(c, '一秒看懂“模型蒸馏” · 拿外部模型生成结果模仿 表面指标短期好看', 1, '#FF9F43');
     },
   });
   sfx(T_SCORE, 'coin', -9);
 
   // S28 · 为什么不走捷径？原因一：别人把思考过程藏进暗箱 + 澎湃新闻《为什么选择不蒸馏》原文
-  const T_HIDE = AT('把思考过程藏起来'), S29 = A('二来才是最要命的');
+  const T_HIDE = AT('把推理过程藏起来'), S29 = A('二来才是最要命的');
   shot(S28, S29, {
     day: NIGHT, fog: [46, 160], kicks: [[T_HIDE, .75]],
     keys: [
@@ -64,10 +64,10 @@
     act: t => {
       heige(98.4, G + 1, 89.2, { ...feel('determined', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '原因一：暗箱看不见步骤' });
       if (t >= T_HIDE - .2) prop(101.2, G + 3.0 + Math.sin(t * 4) * .08, 88.8, 'blackbox', { k: .046 });
-      ppl(103.8, G + 1, 89.2, '路人', 'panic', t, { flip: true, tag: '想抄都看不见步骤了！', tagCol: '#FF7B73' });
+      ppl(103.8, G + 1, 89.2, '路人', 'panic', t, { flip: true, tag: '想模仿都看不见步骤了！', tagCol: '#FF7B73' });
     },
     ui: (c, t) => {
-      tagUI(c, '放弃捷径原因 #1 · 往后思考过程藏进潜空间 想抄都看不见步骤', 1, '#72C9FE');
+      tagUI(c, '放弃捷径原因 #1 · 往后推理过程藏进潜空间 想模仿都看不见步骤', 1, '#72C9FE');
       worldScreen(c, t, S28 + .15, S29 - .06, {
         key: 's11_nodistill',
         x: 1465, y: 492, w: 460, maxH: 670,
@@ -83,7 +83,7 @@
   sfx(T_HIDE, 'chestclose', -8);
 
   // S29 · 原因二（最要命）：表面跑分涨了，自家团队彻底懵了 -> 黑哥黄满屏结论重锤 #2
-  const T_CONFUSE = AT('自家研发团队却彻底懵了'), T_GUESS = AT('靠背答案蒙出来的'), S30 = A('当然，冷水照样得泼');
+  const T_CONFUSE = AT('自家研发团队却彻底懵了'), T_GUESS = AT('靠模仿数据凑出来的'), S30 = A('当然，冷水照样得泼');
   shot(S29, S30, {
     day: NIGHT, fog: [46, 160], kicks: [[T_CONFUSE, .8], [T_GUESS - .3, 1.0]],
     keys: [
@@ -112,8 +112,8 @@
         });
       } else {
         yellowHammer(c, t, T_GUESS - .35, S30 - .08,
-          '路线铁律 02 · 拒绝跑分捷径',
-          '依赖外部现成输出只会干扰底层研发归因',
+          '路线铁律 02 · 拒绝模仿捷径',
+          '依赖外部现成数据只会干扰底层研发归因',
           '死磕底层自研才攒得出真本事！');
       }
     },
@@ -163,13 +163,13 @@
       model('deepseek', 104.0, G + 3, 85.8, 'happy', t, { k: .023, tag: '商用成本跑通' });
       model('doubao', 108.0, G + 4, 85.8, 'excited', t, { k: .024, flip: true, tag: '死磕底层自研' });
       label(100.0, G + 2.4, 86.2, '① 勉强能用', 26, '#FAF6EE', t, S31, S32);
-      label(104.0, G + 2.4, 86.2, '② 好用抗造', 28, '#72C9FE', t, AT('字节也放弃抄近道'), S32);
+      label(104.0, G + 2.4, 86.2, '② 好用抗造', 28, '#72C9FE', t, AT('字节也放弃走捷径'), S32);
       label(108.0, G + 3.4, 86.2, '③ 好用又划算！', 30, '#FFD43B', t, T_STEP3 - .3, S32);
       if (t >= T_STEP3 - .2) riseSparks(t, 108.0, G + 3.5, 85.8, 6.0, 5.5, [255, 212, 59], 24, 1.4, .09);
     },
     ui: (c, t) => {
       tagUI(c, '扎实跨越 · 国产 AI 算力正式迈入“好用、划算”新阶段', 1, '#FFD43B');
-      worldVideo(c, t, S31 + .1, S32 - .08, {
+      worldVideo(c, t, S31 + .8, Math.min(S32 - .08, S31 + 12.4), {
         key: 'v10_yicai_close',
         x: 485, y: 395, w: 740,
         border: '#FFD43B',

@@ -148,7 +148,7 @@
       model('doubao', 143.6, G + 1, 86.5, 'determined', t, { k: .024, flip: true, tag: '1000T 筛出 100T！' });
     },
     ui: (c, t) => {
-      tagUI(c, '十里挑一精炼账 · 筛出 100T 好数据 要先跑推理生成 1000T 内容！', 1, '#FFD43B');
+      tagUI(c, '十里挑一高门槛 · 筛出 100T 好数据 要先跑推理生成 1000T 内容！', 1, '#FFD43B');
       worldScreen(c, t, T_SIFT + .08, S25 - .08, {
         key: 's10_1000t',
         x: 680, y: 492, w: 780, maxH: 640,

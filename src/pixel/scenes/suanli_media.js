@@ -38,7 +38,7 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
     },
     "s08_paper_head": {
       "src": "out/video/suanli/media/s08_paper_head.png",
-      "w": 539,
+      "w": 781,
       "h": 780
     },
     "s09_seed_oss": {
@@ -112,15 +112,16 @@ var SUANLI_MEDIA = window.SUANLI_MEDIA = {
       "pages": [
         "out/video/suanli/media/v04_cctv_goldhall_p0.webp",
         "out/video/suanli/media/v04_cctv_goldhall_p1.webp",
-        "out/video/suanli/media/v04_cctv_goldhall_p2.webp"
+        "out/video/suanli/media/v04_cctv_goldhall_p2.webp",
+        "out/video/suanli/media/v04_cctv_goldhall_p3.webp"
       ],
       "fw": 768,
       "fh": 432,
       "cols": 8,
       "perPage": 80,
-      "count": 209,
+      "count": 245,
       "fps": 30,
-      "dur": 6.967
+      "dur": 8.167
     },
     "v05_yicai_blade": {
       "pages": [

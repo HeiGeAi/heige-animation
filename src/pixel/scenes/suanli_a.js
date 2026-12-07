@@ -96,7 +96,7 @@
   sfx(T_ANS, 'anvil_use', -8);
 
   // S04 · 12月1号晚上：左播央视《今日亚洲》动态电视新闻 + 右亮新浪财经报道截图
-  const T_DATA = AT('真实运营数据'), T_HOWMUCH = AT('一小时能挣多少钱'), S05 = A('同样跑自家模型');
+  const T_DATA = AT('真实运营数据'), T_HOWMUCH = AT('真实产出摆出来对比'), S05 = A('同样跑自家模型');
   shot(S04, S05, {
     day: NIGHT, fog: [48, 160], kicks: [[T_DATA, .65]],
     keys: [
@@ -109,7 +109,7 @@
       model('deepseek', 73.8, G + 2, 46.8, 'proud', t, { k: .024, flip: true, tag: '晒线上真实运营数据' });
     },
     ui: (c, t) => {
-      tagUI(c, '12 月 1 号晚 · DeepSeek 不吹跑分 直接晒线上实测数据', 1, '#72C9FE');
+      tagUI(c, '12 月 1 号晚 · DeepSeek 不吹参数 直接晒线上实测数据', 1, '#72C9FE');
       worldVideo(c, t, S04 + .12, S05 - .08, {
         key: 'v01_cctv_98k',
         x: 545, y: 475, w: 920,
@@ -130,7 +130,7 @@
   sfx(S04 + .1, 'toast', -9); sfx(T_HOWMUCH, 'coin', -9);
 
   // S05 · DeepSeek 官方 1080p 原表特写：118 块 vs 318 块
-  const T_118 = AT('一小时能挣118块'), T_318 = AT('旗舰卡挣318块'), S06 = A('乍一看是不是觉得完了');
+  const T_118 = AT('线上产出是118'), T_318 = AT('旗舰卡是318'), S06 = A('乍一看是不是觉得完了');
   shot(S05, S06, {
     day: NIGHT, fog: [48, 160], kicks: [[T_118, .7], [T_318, .7]],
     keys: [
@@ -189,7 +189,7 @@
   sfx(S06 + .1, 'sad', -10); sfx(T_HAMMER, 'anvil', -6);
 
   // S07 · 反转：懂行的人全坐不住了！温室跑分 vs 海量真用户硬测 + 科技日报实证
-  const T_LAB = AT('实验室里伺候出来的跑分'), T_REAL = AT('海量真用户硬测出来的'), S08 = A('每次处理将近10万token');
+  const T_LAB = AT('实验室里伺候出来的测试数据'), T_REAL = AT('海量真用户硬测出来的'), S08 = A('每次处理将近10万token');
   shot(S07, S08, {
     day: GOLDEN, fog: [50, 165], kicks: [[S07 + .2, .7], [T_REAL, .85]],
     keys: [
@@ -207,15 +207,15 @@
       if (t >= T_REAL) riseSparks(t, 108, G + 2.0, 41.0, 9.0, 5.5, [255, 212, 59], 22, 1.4, .08);
     },
     ui: (c, t) => {
-      worldSign(c, 94.5, G + 6.4, 42, '实验室温室跑分房', '专人伺候 · 离线理想环境', '#72C9FE', 380);
-      tagUI(c, '内行震撼 · 告别离线刷分 进入真实商用大流量压测', 1, '#FFD43B');
+      worldSign(c, 94.5, G + 6.4, 42, '实验室温室测试房', '专人伺候 · 离线理想环境', '#72C9FE', 380);
+      tagUI(c, '内行震撼 · 告别离线测试 进入真实商用大流量压测', 1, '#FFD43B');
       if (t >= T_REAL - .3) {
         worldScreen(c, t, T_REAL - .3, S08 - .08, {
           key: 's06_stdaily',
           x: 1415, y: 470, w: 820, maxH: 600,
           border: '#FFD43B',
           badge: '科技日报定性',
-          title: '从“离线跑分”迈向真实业务词元生产与商业经济性双重检验',
+          title: '从离线测试迈向真实业务词元生产与商业经济性双重检验',
         });
       }
     },
@@ -252,7 +252,7 @@
   sfx(S08 + .1, 'zap', -9); sfx(T_HALF, 'ding', -8);
 
   // S09 · 告别“PPT 死机卡” -> 第一财经 1080p 高密超节点机柜实拍 + 商业跑通赚钱
-  const T_CRASH = AT('当场趴窝'), T_MONEY = AT('现在实测数据往这一摆'), T_EARN = AT('跑通赚钱了'), S10 = A('更狠的操作还在后面');
+  const T_CRASH = AT('当场趴窝'), T_MONEY = AT('现在实测数据往这一摆'), T_EARN = AT('跑通落地了'), S10 = A('更狠的操作还在后面');
   shot(S09, T_MONEY - .06, {
     day: DUSK, fog: [48, 155], kicks: [[T_CRASH, .85]],
     keys: [

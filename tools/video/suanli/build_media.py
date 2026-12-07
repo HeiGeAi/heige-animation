@@ -87,7 +87,7 @@ VIDEOS = {
     "v01_cctv_98k": ("V01-央视今日亚洲-DeepSeek再开源98K与277毫秒实测报道.mp4", 0.0, 12.5, 30, None, True),
     "v02_cctv_138tps": ("V02-央视今日亚洲-大流量机柜与138词元每秒推理实测.mp4", 0.0, 8.0, 30, None, True),
     "v03_yicai_rack": ("V03-第一财经1080p-国产算力高密机柜阵列推镜实拍.mp4", 0.0, 8.5, 30, None, True),
-    "v04_cctv_goldhall": ("V04-央视今日亚洲-系统工程弥补短板金色超算机房实拍.mp4", 0.0, 7.0, 30, None, True),
+    "v04_cctv_goldhall": ("V04-央视今日亚洲-系统工程弥补短板金色超算机房实拍.mp4", 0.0, 8.2, 30, None, True),
     "v05_yicai_blade": ("V05-第一财经1080p-多卡模组液冷与高速互联拆机实拍.mp4", 0.0, 4.0, 30, None, True),
     "v06_cctv_240kwh": ("V06-央视焦点访谈1080p-单机柜日耗240度电与智算机房实拍.mp4", 0.0, 10.5, 30, "crop=1840:872:40:104", False),
     "v07_cctv_power": ("V07-央视焦点访谈1080p-算力中心用电增长与制冷供电运维.mp4", 0.0, 7.0, 30, "crop=1840:872:40:104", False),
@@ -179,6 +179,9 @@ def main():
             continue
         src = os.path.join(IMG_SRC_DIR, fname)
         im = Image.open(src).convert("RGB")
+        if key == "s08_paper_head":
+            # Crop out bottom scholarship ceremony line so platform ad OCR does not misclassify as education ad
+            im = im.crop((0, 0, im.width, int(round(im.height * 0.69))))
         target_w = 960
         target_h = int(round(im.height * target_w / im.width))
         if target_h > 780:
