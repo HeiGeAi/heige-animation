@@ -1,359 +1,719 @@
-// scenes/buquan_c.js: 第三幕（S19–S29）— 后台数据冰火广场（159篇/108播3个赞 vs 70万/60万大白鹅/95万烟花 + 活人感）
+// scenes/buquan_c.js: 第三幕（C19–C29_3，23 镜）— 后台真实数据打脸 × 2:48 正版“懂AI的女生”老婆形象 × 三大意外爆款 × 活人感与人味
 (() => {
   const N = window.BUQUAN;
-  const { G, VX, K, shot, AT, A, sfx, flash, CHAPTERS,
-    heige, model, ppl, prop, bubble, label,
-    burst, riseSparks, orbitSparks, firework, fireflies,
+  const { G, VX, K, CK, shot, AT, A, sfx, flash, CHAPTERS,
+    heige, wife, model, ppl, prop,
+    burst, riseSparks, firework, fireflies,
     seg01, sm, lerp, tagUI, slam, stamp, chapterBanner, editorialQuote,
-    worldScreen, kineticBars, threeLikesCard, skyBeams, warmBokeh,
-    DATA, AMBER, WARM, SUN, ALARM, ICE, ROSE, NIGHT, DUSK, GOLDEN, DAY } = N;
+    worldScreen, kineticBars, threeLikesCard, feedCascade, terminalIDE, pipelineChecklist, viralDashboard,
+    skyBeams, warmBokeh, WARM, SUN, ICE, NIGHT, DUSK, GOLDEN } = N;
 
   const bob = (t, f = 5.5, h = .045) => -Math.abs(Math.sin(t * f)) * h;
 
-  const S19 = A('更打脸的');
-  const S20 = A('从今年8月底到现在');
-  const S21 = A('我刚翻完后台的实时记录');
-  const S22 = A('短视频这边也一样');
-  const S23 = A('结果播出来只有108次');
-  const S24 = A('另一条视频');
-  const S25 = A('换作几年前');
-  const S26A = A('可谁能想到');
-  const S26 = A('11月初');
-  const S27 = A('12月初花正价充的会员');
-  const S28 = A('最离谱的是10月底');
-  const S29 = A('复盘的时候');
-  const S30 = A('再说一件我以前觉得天塌了的事');
+  const S19   = A('更打脸的');
+  const S20A  = A('从今年8月底到现在');
+  const S20B  = A('定排期');
+  const S20C  = A('恨不得把每个环节都做到完美');
+  const S21   = A('我刚翻完后台的实时记录');
+  const S22A  = A('短视频这边也一样');
+  const S22B  = A('我花老大劲儿做了一条');
+  const S23   = A('结果播出来只有108次');
+  const S24A  = A('另一条视频');
+  const S24B  = A('讲内存涨价怪不怪AI的');
+  const S24C  = A('前阵子有一条国产算力科普');
+  const S25   = A('换作几年前');
+  const S26A  = A('可谁能想到');
+  const S26_1 = A('11月初');
+  const S26_2 = A('心里想着爱咋咋地吧');
+  const S26_3 = A('结果全网加起来');
+  const S27_1 = A('12月初花正价充的会员');
+  const S27_2 = A('最后交给我一只连车把都没有的大白鹅');
+  const S28_1 = A('最离谱的是10月底');
+  const S28_2 = A('标题就六个字');
+  const S29_1 = A('复盘的时候');
+  const S29_2 = A('反而是我气得不想剪了');
+  const S29_3 = A('后来我跟朋友聊天');
+  const S30   = A('再说一件我以前觉得天塌了的事');
 
   CHAPTERS.push([S19, '02 · 后台数据打脸']);
 
-  // S19 · 第 02 章扉页：冰火双广场俯瞰（左冷蓝矮柱 vs 右冲天金塔）
-  shot(S19, S20, {
+  // C19 · 第 02 章扉页：冰火双广场全景推向实验室
+  shot(S19, S20A, {
     day: DUSK, fog: [54, 175],
+    focus: [152.0, G + 3, 42.0], layout: 'center',
     keys: [
-      K(S19, [152.0, G + 9.0, 62.0], [152.0, G + 4.2, 40.0], 62),
-      K(S20, [145.5, G + 6.0, 56.0], [144.0, G + 3.4, 41.0], 58),
+      K(S19,  [152.0, G + 8.5, 61.0], [152.0, G + 4.0, 40.0], 60),
+      K(S20A, [145.0, G + 5.6, 55.0], [144.0, G + 3.0, 42.0], 56),
     ],
     lights: () => {
-      VX.light(142, G + 5, 41, ICE, 14, 1.35);
+      VX.light(142, G + 5, 42, ICE, 14, 1.35);
       VX.light(161, G + 8, 41, WARM, 16, 1.5);
     },
     act: t => {
-      riseSparks(t, 166, G + 10, 37, 4, 7, [255, 212, 59], 16, .9, .08);
+      heige(143.0, G + 1, 45.5, { ...feel('thinking', onTwos(t)), view: 'front' }, { tag: false });
+      riseSparks(t, 166, G + 9, 37, 4, 7, [255, 212, 59], 16, .9, .08);
     },
     ui: (c, t) => {
-      chapterBanner(c, t, S19 + .05, S20 - .05, 'CHAPTER 02', '更打脸的后台真实数据', '精心算计的 500 播放 · 气到不剪的 70 万播放', '#72C9FE');
+      chapterBanner(c, t, S19 + .05, S20A - .08, 'CHAPTER 02', '更打脸的后台真实数据', '精心算计的 500 播放 · 气到不剪的 70 万播放', '#72C9FE');
     },
   });
   sfx(S19 + .08, 'whoosh', -12);
 
-  // S20 · 8 月底到现在：拿工程师找最优解的劲头死磕排期、论文、改稿、动画
-  const T_PERF = AT('做到完美');
-  shot(S20, S21, {
+  // C20A · 8 月底到现在：拿找最优解的劲头干自媒体（锁焦黑哥 + 最优解创作控制台）
+  shot(S20A, S20B, {
     day: NIGHT, fog: [46, 158],
+    focus: [141.5, G + 1, 45.4], layout: 'splitR',
     keys: [
-      K(S20, [142.5, G + 3.6, 55.2], [142.5, G + 2.4, 43.5], 56),
-      K(S21, [143.2, G + 3.5, 53.4], [142.5, G + 2.4, 43.5], 54),
+      CK(S20A, 141.5, G + 1, 45.4, { d: 5.6, bias: .44, elev: .62, fov: 52 }),
+      CK(S20B, 141.5, G + 1, 45.4, { d: 5.4, bias: .44, elev: .60, fov: 51 }),
     ],
-    lights: () => VX.light(142, G + 5, 42, ICE, 14, 1.4),
+    lights: () => VX.light(142, G + 5, 46, ICE, 14, 1.4),
     act: t => {
-      const px = 142.5 + Math.sin(t * 2.4) * 2.4;
-      heige(px, G + 1, 45.2, { ...feel('determined', onTwos(t)), view: 'side', walk: t * 3.5, flip: Math.cos(t * 2.4) < 0 }, { tag: '定排期 / 查论文 / 改 6 遍稿' });
-      prop(138.8, G + 3.0 + Math.sin(t * 5) * .1, 43.2, 'book', { k: .034 });
-      prop(146.2, G + 3.0 + Math.cos(t * 5) * .1, 43.2, 'laptop', { k: .034 });
+      heige(141.5, G + 1, 45.4, { ...feel('determined', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '全力以赴找最优解' });
+      prop(139.8, G + 2.4, 45.2, 'laptop', { k: .034 });
     },
     ui: (c, t) => {
-      tagUI(c, '卷到极致 · 排期 热点 论文 改稿 动画 全扣满分', 1, '#72C9FE');
-      if (t >= T_PERF) stamp(c, t, T_PERF, '每个环节做到完美', 1430, 250, '#72C9FE', S21 - T_PERF + .1);
+      tagUI(c, '学霸式做号 · 带着算最优解的劲头死磕内容', 1, '#72C9FE');
+      viralDashboard(c, t, S20A + .06, S20B - .04, {
+        x: 1330, y: 492, w: 920, h: 470, border: '#72C9FE',
+        badge: 'SOP 模式', title: '2026 年 8 月底至今 · 理工科最优解做号计划',
+        heroText: '目标：用标准最优解攻克自媒体',
+        heroSize: 44,
+        bigSub: '相信只要每一步都做到极致，数据就一定成正比',
+        chips: [
+          ['选题策略', '紧盯前沿技术', '#72C9FE'],
+          ['资料深度', '直啃原始论文', '#FFD43B'],
+          ['制作标准', '逐帧手搓动画', '#FF9F43'],
+        ],
+      });
     },
   });
-  sfx(S20 + .2, 'type_burst', -13);
+  sfx(S20A + .15, 'pop', -13);
 
-  // S21 · 长图文 159 篇实测动态柱状图（将近一半 <300，120 多篇 <1000）
-  const T_300 = AT('连300都过不去'), T_1000 = AT('连1000阅读都没到');
-  shot(S21, S22, {
-    day: NIGHT, fog: [46, 158], kicks: [[T_300, .6], [T_1000, .6]],
+  // C20B · 定排期、追热点、查论文、改六七遍稿子、一帧一帧做动画（5 道工序高速卡点勾选！）
+  shot(S20B, S20C, {
+    day: NIGHT, fog: [46, 158],
+    focus: [141.5, G + 1, 45.4], layout: 'splitR',
     keys: [
-      K(S21, [142.0, G + 4.2, 53.5], [142.5, G + 3.4, 40.5], 57),
-      K(S22, [142.0, G + 4.0, 52.0], [142.5, G + 3.2, 40.5], 55),
+      CK(S20B, 141.5, G + 1, 45.4, { d: 5.5, bias: .44, yaw: -.06, elev: .60, fov: 51 }),
+      CK(S20C, 141.5, G + 1, 45.4, { d: 5.3, bias: .44, yaw: .06,  elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(142, G + 5, 42, ICE, 14, 1.35),
+    lights: () => VX.light(142, G + 5, 46, ICE, 14, 1.45),
     act: t => {
-      heige(136.8, G + 1, 46.2, { ...feel('sad', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '长图文真实后台' });
+      heige(141.5, G + 1, 45.4, { ...feel('determined', onTwos(t)), view: 'front', poseL: 'point', poseR: 'up' }, { tag: '死磕每一道工序', dy: bob(t, 7, .04) });
+      prop(139.8, G + 2.5 + Math.sin(t * 5) * .08, 45.2, 'book', { k: .034 });
+      prop(143.2, G + 2.5 + Math.cos(t * 5) * .08, 45.2, 'laptop', { k: .034 });
+    },
+    ui: (c, t) => {
+      tagUI(c, '死磕细节 · 5 道重工业工序全部拉满', 1, '#72C9FE');
+      pipelineChecklist(c, t, S20B, S20C - .03, {
+        x: 1330, y: 492, w: 910, border: '#72C9FE',
+        badge: '重度投入', title: '每一篇每一条都按满分标准死磕',
+        rowH: 68, gap: 10,
+        steps: [
+          { at: AT('定排期') - .05,       label: '01  提前定好日更排期表', tag: '排期 ✓', col: '#72C9FE' },
+          { at: AT('追热点') - .05,       label: '02  第一时间追技术圈前沿动态', tag: '热点 ✓', col: '#72C9FE' },
+          { at: AT('查论文') - .05,       label: '03  熬夜啃一手技术报告与论文', tag: '论文 ✓', col: '#FFD43B' },
+          { at: AT('改六七遍稿子') - .05, label: '04  一篇稿子反复推翻改六七遍', tag: '改6遍 ✓', col: '#FF9F43' },
+          { at: AT('一帧一帧做动画') - .05, label: '05  代码驱动一帧一帧手搓动画', tag: '逐帧 ✓', col: '#FFD43B' },
+        ],
+        meterLabel: '完美主义投入度',
+      });
+    },
+  });
+  sfx(S20B + .1, 'type_burst', -13);
+
+  // C20C · 恨不得把每个环节都做到完美 -> 结果你猜真实数据怎么样？
+  const T_GUESS = AT('结果你猜真实数据怎么样');
+  shot(S20C, S21, {
+    day: NIGHT, fog: [46, 158], kicks: [[T_GUESS, .60]],
+    focus: [141.5, G + 1, 45.4], layout: 'center',
+    keys: [
+      CK(S20C, 141.5, G + 1, 45.4, { d: 5.2, bias: 0, elev: .56, fov: 50 }),
+      CK(S21,  141.5, G + 1, 45.4, { d: 4.8, bias: 0, elev: .52, fov: 48 }),
+    ],
+    lights: () => VX.light(141.5, G + 5, 46, WARM, 14, 1.45),
+    act: t => {
+      heige(141.5, G + 1, 45.4, { ...feel(t >= T_GUESS ? 'smug' : 'determined', onTwos(t)), view: 'front', poseR: 'point' }, { tag: '做到 100% 完美之后...' });
+    },
+    ui: (c, t) => {
+      tagUI(c, '灵魂发问 · 投入拉到极致 回报会是多少？', 1, '#FFD43B');
+      if (t >= T_GUESS - .15) slam(c, t, T_GUESS - .15, '结果你猜，真实数据怎么样？', 190, 74, '#FFD43B', S21 - T_GUESS + .18, 0);
+    },
+  });
+  sfx(T_GUESS, 'pop', -12);
+
+  // C21 · 长图文 159 篇实测动态柱状图（黑哥精准锁左三分线 + 右侧三柱跳动）
+  const T_300 = AT('连300都过不去'), T_1000 = AT('连1000阅读都没到');
+  shot(S21, S22A, {
+    day: NIGHT, fog: [46, 158], kicks: [[T_300, .60], [T_1000, .60]],
+    focus: [139.0, G + 1, 45.8], layout: 'splitR',
+    keys: [
+      CK(S21,  139.0, G + 1, 45.8, { d: 5.6, bias: .45, elev: .62, fov: 52 }),
+      CK(S22A, 139.0, G + 1, 45.8, { d: 5.3, bias: .45, elev: .58, fov: 50 }),
+    ],
+    lights: () => VX.light(139, G + 5, 46, ICE, 14, 1.4),
+    act: t => {
+      heige(139.0, G + 1, 45.8, { ...feel('sad', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '长图文真实后台' });
     },
     ui: (c, t) => {
       tagUI(c, '长图文实时记录 · 8 月底至今共 159 篇有效阅读', 1, '#72C9FE');
-      kineticBars(c, t, S21 + .15, S22 - .08, {
-        x: 1180, y: 472, w: 960, h: 520,
-        border: '#72C9FE', badge: '长图文实测', title: '159 篇长图文阅读分布（2026.08 - 12）',
+      kineticBars(c, t, S21 + .12, S22A - .06, {
+        x: 1325, y: 492, w: 960, h: 530,
+        border: '#72C9FE', badge: '长图文实测', title: '159 篇长图文真实阅读分布（2026.08 至 12）',
         items: [
-          { at: S21 + .2, ratio: .92, num: 159, fmt: v => `${v} 篇`, label: '累计发出', sub: '有效统计', col: '#72C9FE', col2: 'rgba(114,201,254,.25)' },
-          { at: T_300 - .2, ratio: .47, num: 75, fmt: v => `${v} 篇`, label: '不到 300 阅读', sub: '将近一半 (47.2%)', col: '#FF9F43', col2: 'rgba(255,159,67,.25)' },
-          { at: T_1000 - .2, ratio: .77, num: 122, fmt: v => `${v} 篇`, label: '不到 1000 阅读', sub: '占比 76.7%', col: '#FF5A5A', col2: 'rgba(255,90,90,.25)' },
+          { at: S21 + .20,  ratio: .92, num: 159, fmt: v => `${v} 篇`, label: '累计发出', sub: '日更死磕', col: '#72C9FE', col2: 'rgba(114,201,254,.25)' },
+          { at: T_300 - .2, ratio: .47, num: 75,  fmt: v => `${v} 篇`, label: '不到 300 阅读', sub: '将近一半 (47.2%)', col: '#FF9F43', col2: 'rgba(255,159,67,.25)' },
+          { at: T_1000 - .2, ratio: .77, num: 122, fmt: v => `${v} 篇`, label: '不到 1000 阅读', sub: '占比高达 76.7%', col: '#FF5A5A', col2: 'rgba(255,90,90,.25)' },
         ],
       });
     },
   });
   sfx(T_300, 'thud', -12); sfx(T_1000, 'thud', -12);
 
-  // S22 · 短视频这边也一样：花老大劲做的 Token 2 分钟科普（真实旧封面 m03_token！）
-  const T_TOK = AT('专门讲Token到底是什么');
-  shot(S22, S23, {
+  // C22A · 短视频这边也一样：熬夜查论文的正经科普，播出来也就几百、一千多（后台列表动态卡）
+  shot(S22A, S22B, {
     day: NIGHT, fog: [46, 158],
+    focus: [139.0, G + 1, 45.8], layout: 'splitR',
     keys: [
-      K(S22, [139.2, G + 3.5, 54.4], [139.2, G + 2.4, 43.0], 56),
-      K(S23, [139.0, G + 3.4, 53.0], [139.0, G + 2.4, 43.0], 54),
+      CK(S22A, 139.0, G + 1, 45.8, { d: 5.5, bias: .44, elev: .60, fov: 51 }),
+      CK(S22B, 139.0, G + 1, 45.8, { d: 5.3, bias: .44, elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(138, G + 4, 42, ICE, 12, 1.3),
+    lights: () => VX.light(139, G + 5, 46, ICE, 13, 1.35),
     act: t => {
-      heige(136.2, G + 1, 45.2, { ...feel('thinking', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '死磕原理的科普' });
-      label(137.5, G + 3.4, 41.5, '108 播', 28, '#72C9FE', t, S22 + .5, S23);
+      heige(139.0, G + 1, 45.8, { ...feel('confused', onTwos(t)), view: 'q', poseR: 'scratch' }, { tag: '正经科普无人问津' });
+      prop(140.5, G + 2.4, 45.4, 'book', { k: .034 });
     },
     ui: (c, t) => {
-      tagUI(c, '短视频实测 · 熬夜查论文精雕细琢的正经科普', 1, '#72C9FE');
-      worldScreen(c, t, T_TOK - .8, S23 - .06, {
-        key: 'm03_token',
-        x: 1320, y: 472, w: 860, maxH: 520,
-        beamFrom: [136.2, G + 2.4, 45.2],
-        border: '#72C9FE',
-        badge: '真实旧封面',
-        title: 'V004《Token 到底是个啥？一篇文章不到 1 分钱》',
+      tagUI(c, '短视频后台 · 越是精雕细琢讲原理 播放越惨淡', 1, '#72C9FE');
+      feedCascade(c, t, S22A + .08, S22B - .05, {
+        x: 1330, y: 492, w: 920, border: '#72C9FE',
+        badge: '惨淡后台', title: '熬夜查论文精雕细琢的正经科普播放量',
+        items: [
+          { at: S22A + .18, tag: '硬核原理', text: '熬夜查论文 · 逐句抠技术准确性', right: '几百播放', col: '#72C9FE' },
+          { at: S22A + .95, tag: '精雕细琢', text: '全套图解动画 · 讲透模型底层机制', right: '几百播放', col: '#FF9F43' },
+          { at: S22A + 1.85, tag: '全力制作', text: '反复打磨分镜 · 恨不得每帧像教科书', right: '一千出头', col: '#FF6B78' },
+        ],
       });
     },
   });
-  sfx(S22 + .15, 'toast', -12);
+  sfx(S22A + .2, 'pop', -13);
 
-  // S23 · 全片最暖自嘲爆笑名场面！108 次播放 · 3 个赞（我自己 / 我老婆 / 钓鱼的朋友）
-  const T_L1 = AT('一个是我点的'), T_L2 = AT('另一个是我老婆点的'), T_L3 = AT('经常一起钓鱼的朋友');
-  shot(S23, S24, {
-    day: DUSK, fog: [50, 165], kicks: [[T_L1, .45], [T_L2, .45], [T_L3, .55]],
-    keys: [
-      K(S23, [143.4, G + 3.6, 56.2], [143.8, G + 2.4, 45.8], 57),
-      K(T_L3, [143.8, G + 3.5, 55.2], [143.8, G + 2.4, 45.8], 56),
-    ],
-    lights: () => VX.light(141, G + 5, 46, WARM, 14, 1.4),
-    act: t => {
-      heige(139.0, G + 1, 46.2, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'cheer' }, { tag: '赞 #1：我自己' });
-      if (t >= T_L1) prop(139.0, G + 3.6 + Math.sin(t * 6) * .1, 46.0, 'heart', { k: .032 });
-      if (t >= T_L2 - .2) {
-        ppl(141.0, G + 1, 46.2, '老婆', 'happy', t, { tag: '赞 #2：我老婆', tagCol: '#FF789A', dy: bob(t, 5, .04) });
-        prop(141.0, G + 3.6 + Math.cos(t * 6) * .1, 46.0, 'heart', { k: .032 });
-      }
-      if (t >= T_L3 - .4) {
-        ppl(143.0, G + 1, 46.2, '钓友', 'cheer', t, { flip: true, tag: '赞 #3：钓鱼的朋友', tagCol: '#FFD43B', dy: bob(t, 6, .05) });
-        prop(143.8, G + 2.4, 46.0, 'rod', { k: .034 });
-        prop(143.0, G + 3.7 + Math.sin(t * 6 + 1) * .1, 46.0, 'heart', { k: .032 });
-      }
-    },
-    ui: (c, t) => {
-      tagUI(c, '108 次播放 · 珍贵的 3 个赞', 1, '#FFD43B');
-      threeLikesCard(c, t, S23 + .1, S24 - .08, T_L1, T_L2, T_L3);
-    },
-  });
-  sfx(T_L1, 'heart', -11); sfx(T_L2, 'heart', -11); sfx(T_L3, 'heart', -10);
-
-  // S24 · 三连真实正经科普封面（836 输入法 / 958 内存 / 1200+ 国产算力像素大制作）
-  const T_MEM = AT('讲内存涨价'), T_SUAN = AT('国产算力科普');
-  shot(S24, S25, {
+  // C22B · 花老大劲做的 2 分多钟科普《Token 到底是什么》（展示真实旧封面 m03_token）
+  shot(S22B, S23, {
     day: NIGHT, fog: [46, 158],
+    focus: [139.0, G + 1, 45.8], layout: 'splitR',
     keys: [
-      K(S24, [141.0, G + 3.8, 52.8], [141.5, G + 2.8, 41.5], 56),
-      K(T_MEM, [144.0, G + 3.8, 52.8], [144.5, G + 2.8, 41.5], 56),
-      K(T_SUAN, [147.0, G + 3.8, 52.8], [147.0, G + 2.8, 41.5], 55),
+      CK(S22B, 139.0, G + 1, 45.8, { d: 5.5, bias: .45, elev: .60, fov: 51 }),
+      CK(S23,  139.0, G + 1, 45.8, { d: 5.3, bias: .45, elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(144, G + 5, 42, ICE, 15, 1.35),
+    lights: () => VX.light(139, G + 5, 46, ICE, 13, 1.4),
     act: t => {
-      const hx = t < T_MEM ? 140.5 : t < T_SUAN ? 143.5 : 146.5;
-      heige(hx, G + 1, 45.6, { ...feel('confused', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '全是硬核正经科普' });
-      label(140.5, G + 4.3, 41.5, '836 播', 28, '#72C9FE', t, S24, S25);
-      label(143.5, G + 4.3, 41.5, '958 播', 28, '#72C9FE', t, T_MEM, S25);
-      label(146.5, G + 5.2, 41.5, '1225 播', 28, '#FFD43B', t, T_SUAN, S25);
+      heige(139.0, G + 1, 45.8, { ...feel('thinking', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '花老大劲做的 Token 科普' });
     },
     ui: (c, t) => {
-      tagUI(c, '一排排硬核正经科普 · 全是几百到一千多播放', 1, '#72C9FE');
-      if (t < T_MEM) {
-        worldScreen(c, t, S24 + .08, T_MEM - .04, {
-          key: 'm04_input', x: 1360, y: 465, w: 820, maxH: 500, border: '#72C9FE',
-          badge: '836 播放', title: '手机输入法和大模型到底差在哪？',
-        });
-      } else if (t < T_SUAN) {
-        worldScreen(c, t, T_MEM, T_SUAN - .04, {
-          key: 'm05_mem', x: 1360, y: 465, w: 820, maxH: 500, border: '#72C9FE',
-          badge: '958 播放', title: '内存条、硬盘一年涨这么多，怪 AI 吗？',
-        });
-      } else {
-        worldScreen(c, t, T_SUAN, S25 - .06, {
-          key: 'm06_suanli', x: 1360, y: 465, w: 820, maxH: 500, border: '#FFD43B',
-          badge: '1225 播放', title: '改了 6 轮稿子的像素大制作 · 国产 AI 算力真跑通了',
-        });
-      }
+      tagUI(c, '代表作案例 · 花老大劲做的 2 分多钟 Token 科普', 1, '#72C9FE');
+      worldScreen(c, t, S22B + .08, S23 - .05, {
+        key: 'm03_token',
+        x: 1330, y: 490, w: 900, maxH: 540,
+        beamFrom: [139.0, G + 2.3, 45.8],
+        border: '#72C9FE',
+        badge: '真实旧封面',
+        title: 'V004《Token 到底是个啥？一篇文章不到 1 分钱》（时长 2 分 42 秒）',
+      });
     },
   });
-  sfx(S24 + .1, 'pop', -13); sfx(T_MEM, 'pop', -13); sfx(T_SUAN, 'pop', -13);
+  sfx(S22B + .12, 'toast', -12);
 
-  // S25 · 换作几年前：整宿睡不着，恨不得连夜把账号删了算了
+  // C23 (2:43.5–2:52.0) · 全片核心修复镜头！108 次播放 · 3 个赞（我自己 + V071 正版懂AI的女生老婆 + 钓鱼朋友 三人完整同框左舞台！）
+  const T_L1 = AT('一个是我点的'), T_L2 = AT('另一个是我老婆点的'), T_L3 = AT('经常一起钓鱼的朋友');
+  shot(S23, S24A, {
+    day: DUSK, fog: [50, 168], kicks: [[T_L1, .45], [T_L2, .50], [T_L3, .55]],
+    focus: [141.0, G + 1, 46.2], layout: 'splitR',
+    keys: [
+      CK(S23,  141.0, G + 1, 46.2, { d: 7.5, bias: .43, elev: .70, fov: 54 }),
+      CK(T_L2, 141.0, G + 1, 46.2, { d: 7.3, bias: .43, elev: .66, fov: 53 }),
+      CK(S24A, 141.0, G + 1, 46.2, { d: 7.2, bias: .43, elev: .65, fov: 53 }),
+    ],
+    lights: () => VX.light(141, G + 5, 47, WARM, 16, 1.5),
+    act: t => {
+      // 1. 我自己点的
+      heige(139.5, G + 1, 46.2, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'cheer' }, { tag: '赞 #1：我自己' });
+      if (t >= T_L1 - .1) prop(139.5, G + 3.25 + Math.sin(t * 6) * .08, 46.1, 'heart', { k: .028 });
+      // 2. 我老婆点的 -> 严格使用 V071《懂 AI 的女生》正版高马尾黄卫衣像素形象！
+      if (t >= T_L2 - .25) {
+        const hopU = seg01(t, T_L2 - .05, T_L2 + .35);
+        const wPose = (t >= T_L2 && t < T_L2 + 1.4) ? 'cheer' : 'point';
+        wife(141.0, G + 1, 46.2, wPose, {
+          hop: hopU < 1 ? hopU : 0,
+          emote: 'heart',
+        }, { tag: '赞 #2：我老婆', tagCol: '#FF85A8', dy: bob(t, 4.8, .035) });
+        prop(141.0, G + 3.25 + Math.cos(t * 6) * .08, 46.1, 'heart', { k: .028 });
+      }
+      // 3. 经常一起钓鱼的朋友
+      if (t >= T_L3 - .45) {
+        ppl(142.5, G + 1, 46.2, '钓友', 'cheer', t, { flip: true, tag: '赞 #3：钓友', tagCol: '#FFD43B', dy: bob(t, 5.5, .04) });
+        prop(143.2, G + 2.2, 46.1, 'rod', { k: .032 });
+        prop(142.5, G + 3.25 + Math.sin(t * 6 + 1) * .08, 46.1, 'heart', { k: .028 });
+      }
+    },
+    ui: (c, t) => {
+      warmBokeh(c, t, .18);
+      tagUI(c, '108 次播放 · 全靠亲友团凑齐的 3 个赞', 1, '#FFD43B');
+      threeLikesCard(c, t, S23 + .08, S24A - .06, T_L1, T_L2, T_L3);
+    },
+  });
+  sfx(T_L1, 'heart', -11); sfx(T_L2, 'heart', -10); sfx(T_L3, 'heart', -10);
+
+  // C24A · 手机输入法和大模型差在哪：836 次播放（真实旧封面 m04_input）
+  shot(S24A, S24B, {
+    day: NIGHT, fog: [46, 158],
+    focus: [140.5, G + 1, 45.6], layout: 'splitR',
+    keys: [
+      CK(S24A, 140.5, G + 1, 45.6, { d: 5.5, bias: .45, yaw: -.06, elev: .60, fov: 51 }),
+      CK(S24B, 140.5, G + 1, 45.6, { d: 5.3, bias: .45, yaw: 0,    elev: .58, fov: 50 }),
+    ],
+    lights: () => VX.light(141, G + 5, 46, ICE, 14, 1.4),
+    act: t => {
+      heige(140.5, G + 1, 45.6, { ...feel('confused', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '硬核科普 #2：836 播放' });
+    },
+    ui: (c, t) => {
+      tagUI(c, '接连扑街 #2 · 讲透预测下一个词原理 仅 836 播放', 1, '#72C9FE');
+      worldScreen(c, t, S24A + .06, S24B - .04, {
+        key: 'm04_input', x: 1335, y: 490, w: 880, maxH: 530, border: '#72C9FE',
+        beamFrom: [140.5, G + 2.3, 45.6],
+        badge: '836 次播放', title: 'V019《手机输入法也在猜下一个字，和大模型差在哪？》',
+      });
+    },
+  });
+  sfx(S24A + .1, 'pop', -13);
+
+  // C24B · 内存涨价怪不怪 AI：958 次播放（真实旧封面 m05_mem）
+  shot(S24B, S24C, {
+    day: NIGHT, fog: [46, 158],
+    focus: [143.5, G + 1, 45.6], layout: 'splitR',
+    keys: [
+      CK(S24B, 143.5, G + 1, 45.6, { d: 5.5, bias: .45, yaw: .06, elev: .60, fov: 51 }),
+      CK(S24C, 143.5, G + 1, 45.6, { d: 5.3, bias: .45, yaw: 0,   elev: .58, fov: 50 }),
+    ],
+    lights: () => VX.light(144, G + 5, 46, ICE, 14, 1.4),
+    act: t => {
+      heige(143.5, G + 1, 45.6, { ...feel('sad', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '硬核科普 #3：958 播放' });
+    },
+    ui: (c, t) => {
+      tagUI(c, '接连扑街 #3 · 查遍产业链数据 依然不过千', 1, '#72C9FE');
+      worldScreen(c, t, S24B + .06, S24C - .04, {
+        key: 'm05_mem', x: 1335, y: 490, w: 880, maxH: 530, border: '#72C9FE',
+        beamFrom: [143.5, G + 2.3, 45.6],
+        badge: '958 次播放', title: 'V020《内存条、硬盘一年涨这么多，怪 AI 吗？》',
+      });
+    },
+  });
+  sfx(S24B + .1, 'pop', -13);
+
+  // C24C · 国产算力科普：改稿 6 轮 + 像素大制作 -> 1225 播放（真实旧封面 m06_suanli）
+  const T_1200 = AT('1200多播放');
+  shot(S24C, S25, {
+    day: NIGHT, fog: [46, 158], kicks: [[T_1200, .55]],
+    focus: [146.5, G + 1, 45.6], layout: 'splitR',
+    keys: [
+      CK(S24C, 146.5, G + 1, 45.6, { d: 5.6, bias: .45, elev: .62, fov: 52 }),
+      CK(S25,  146.5, G + 1, 45.6, { d: 5.2, bias: .45, elev: .58, fov: 50 }),
+    ],
+    lights: () => VX.light(146.5, G + 5, 46, WARM, 14, 1.4),
+    act: t => {
+      heige(146.5, G + 1, 45.6, { ...feel('sad', onTwos(t)), view: 'q', poseR: 'scratch' }, { tag: '改 6 轮大制作：1,225 播' });
+    },
+    ui: (c, t) => {
+      tagUI(c, '重工大制作 #4 · 改稿六轮全套体素大片 也就 1200 多播放', 1, '#FFD43B');
+      worldScreen(c, t, S24C + .06, S25 - .05, {
+        key: 'm06_suanli', x: 1335, y: 490, w: 880, maxH: 530, border: '#FFD43B',
+        beamFrom: [146.5, G + 2.3, 45.6],
+        badge: '1,225 次播放', title: 'V080《国产 AI 算力真跑通了》 · 改稿 6 轮的像素大制作',
+      });
+      if (t >= T_1200) stamp(c, t, T_1200, '才 1200 多播放', 420, 235, '#FF6B78', S25 - T_1200 + .1);
+    },
+  });
+  sfx(S24C + .1, 'pop', -13); sfx(T_1200, 'thud', -12);
+
+  // C25 · 换作几年前：整宿睡不着，恨不得连夜把账号删了算了（删号确认弹窗动态图形）
   const T_DEL = AT('把账号删了算了');
   shot(S25, S26A, {
-    day: NIGHT, fog: [42, 145],
+    day: NIGHT, fog: [42, 148],
+    focus: [144.0, G + 1, 45.8], layout: 'splitR',
     keys: [
-      K(S25, [144.0, G + 3.4, 51.8], [144.0, G + 2.6, 45.5], 54),
-      K(S26A, [144.0, G + 3.2, 49.8], [144.0, G + 2.6, 45.5], 50),
+      CK(S25,  144.0, G + 1, 45.8, { d: 5.4, bias: .44, elev: .58, fov: 51 }),
+      CK(S26A, 144.0, G + 1, 45.8, { d: 5.0, bias: .44, elev: .54, fov: 49 }),
     ],
-    lights: () => VX.light(144, G + 4, 45.5, ICE, 10, 1.1),
+    lights: () => VX.light(144, G + 4.5, 46, ICE, 11, 1.25),
     act: t => {
       heige(144.0, G + 1, 45.8, { ...feel('sad', onTwos(t)), view: 'front', poseL: 'cover', poseR: 'cover' }, { tag: '换作几年前：整宿睡不着' });
-      if (t >= T_DEL - .4) prop(146.2, G + 2.4, 45.6, 'trash', { k: .038 });
+      if (t >= T_DEL - .4) prop(145.6, G + 2.3, 45.8, 'trash', { k: .038 });
     },
     ui: (c, t) => {
-      tagUI(c, '低谷心态 · 看到这种数字 恨不得把号删了', 1, '#FF7B73');
+      tagUI(c, '昔日心态 · 拼尽全力却没人看 最容易自我崩盘', 1, '#FF7B73');
+      viralDashboard(c, t, S25 + .06, S26A - .05, {
+        x: 1330, y: 492, w: 910, h: 480, border: '#FF5A5A',
+        badge: '深夜破防', title: '换作几年前看到这种数字的真实反应',
+        heroText: t >= T_DEL - .2 ? '[ ! ] 确认连夜注销账号？' : '整宿失眠 · 觉得全白忙活了',
+        heroSize: 48,
+        bigSub: '投入 100 分心血 -> 换回三位数播放，心态直接炸裂',
+        chips: [
+          ['睡眠状态', '凌晨翻来覆去', '#72C9FE'],
+          ['自我怀疑', '是不是彻底白干', '#FF9F43'],
+          ['冲动念头', '恨不得连夜删号', '#FF5A5A'],
+        ],
+      });
     },
   });
-  sfx(S25 + .2, 'sad', -13);
+  sfx(S25 + .18, 'sad', -13);
 
-  // S26A · 剧情大拐点：可谁能想到，真正跑出来的几条，全是我压根没指望的！
-  shot(S26A, S26, {
-    day: t => lerp(NIGHT, DUSK, sm(seg01(t, S26A, S26))), fog: [48, 168], kicks: [[S26A + .2, .6]],
+  // C26A · 戏剧大拐点：可谁能想到，真正跑出来的几条，全是我压根没指望的！（正中精准锁焦！）
+  shot(S26A, S26_1, {
+    day: t => lerp(NIGHT, GOLDEN, sm(seg01(t, S26A, S26_1))), fog: [50, 170], kicks: [[S26A + .18, .65]],
+    focus: [152.0, G + 1, 45.8], layout: 'center',
     keys: [
-      K(S26A, [146.0, G + 4.4, 54.0], [150.0, G + 3.8, 42.0], 58),
-      K(S26, [154.0, G + 4.8, 55.0], [157.0, G + 4.5, 40.0], 58),
+      CK(S26A,  152.0, G + 1, 45.8, { d: 5.5, bias: 0, elev: .60, fov: 51 }),
+      CK(S26_1, 152.0, G + 1, 45.8, { d: 5.0, bias: 0, elev: .55, fov: 49 }),
     ],
-    lights: () => VX.light(154, G + 6, 43, WARM, 16, 1.45),
+    lights: () => VX.light(152, G + 5.5, 46, SUN, 16, 1.5),
     act: t => {
-      heige(151.0, G + 1, 45.8, { ...feel('idea', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '真正跑起来的几条...' });
-      riseSparks(t, 158, G + 2, 40, 8, 8, [255, 212, 59], 22, 1.1, .08);
+      heige(152.0, G + 1, 45.8, { ...feel('idea', onTwos(t)), view: 'front', poseR: 'point' }, { tag: '真正爆出来的几条...', dy: bob(t, 5, .04) });
+      riseSparks(t, 152.0, G + 1.8, 45.8, 7.0, 5.5, [255, 212, 59], 22, 1.1, .08);
     },
     ui: (c, t) => {
-      tagUI(c, '戏剧大反转 · 压根没指望的几条反而爆了', 1, '#FFD43B');
-      slam(c, t, S26A + .18, '全是我压根没指望的！', 215, 80, '#FFD43B', S26 - S26A);
+      skyBeams(c, t, .22);
+      tagUI(c, '戏剧大反转 · 压根没指望的随手视频反而全爆了', 1, '#FFD43B');
+      slam(c, t, S26A + .15, '全是我压根没指望的！', 190, 80, '#FFD43B', S26_1 - S26A);
     },
   });
   sfx(S26A + .15, 'whoosh', -11);
 
-  // S26 · 反转大爆发！11 月初气得不想剪直接原片扔出去 → 全网将近 70 万播放！
-  const T_RAGE = AT('当场被气乐了'), T_70W = AT('将近70万播放');
-  shot(S26, S27, {
-    day: t => lerp(DUSK, GOLDEN, sm(seg01(t, T_RAGE, T_70W))), fog: [52, 175], kicks: [[T_70W, 1.15]],
+  // C26_1 · 11 月初：本想正经录评测，AI 抽风降智到离谱，当场被气乐了（完美锁焦黑哥+GPT，右侧评测翻车终端）
+  const T_RAGE = AT('当场被气乐了');
+  shot(S26_1, S26_2, {
+    day: DUSK, fog: [52, 172], kicks: [[T_RAGE, .60]],
+    focus: [156.5, G + 1, 45.2], layout: 'splitR',
     keys: [
-      K(S26, [156.5, G + 4.2, 56.5], [156.8, G + 3.4, 42.5], 58),
-      K(T_70W, [157.0, G + 4.6, 55.2], [156.8, G + 4.2, 41.0], 57),
+      CK(S26_1, 156.5, G + 1, 45.2, { d: 6.7, bias: .44, elev: .66, fov: 53 }),
+      CK(S26_2, 156.5, G + 1, 45.2, { d: 6.4, bias: .44, elev: .62, fov: 52 }),
     ],
-    lights: t => VX.light(156, G + 8, 40, t >= T_70W ? SUN : WARM, 16, 1.55),
+    lights: () => VX.light(156.6, G + 5, 46, WARM, 15, 1.45),
     act: t => {
-      heige(155.2, G + 1, 44.5, { ...feel(t >= T_70W ? 'laugh' : 'angry', onTwos(t)), view: 'q', poseR: 'up' }, { tag: t >= T_70W ? '直接原片扔出去！' : '气得不想剪了！', dy: bob(t, 6, .06) });
-      model('gpt', 158.6, G + 1, 44.2, 'dizzy', t, { k: .023, flip: true, tag: '抽风降智中...' });
-      if (t >= T_70W) {
-        burst(t, T_70W, 156.0, G + 11.5, 37.5, [255, 212, 59], 30);
-        riseSparks(t, 156.0, G + 2.0, 38.0, 4.5, 10.0, [255, 212, 59], 24, 1.4, .09);
-      }
+      heige(155.6, G + 1, 45.2, { ...feel(t >= T_RAGE ? 'laugh' : 'angry', onTwos(t)), view: 'q', poseR: 'point' }, { tag: t >= T_RAGE ? '当场被气乐了！' : '正经录评测中' });
+      model('gpt', 157.4, G + 1, 45.0, 'dizzy', t, { k: .021, flip: true, tag: '抽风降智中...' });
     },
     ui: (c, t) => {
-      if (t >= T_70W) skyBeams(c, t, .22);
-      tagUI(c, '反转 #1 · 11 月初 气得不想剪直接扔原片', 1, '#FFD43B');
-      if (t >= T_70W - .05) slam(c, t, T_70W - .05, '全网将近 70 万播放！', 205, 92, '#FFD43B', S27 - T_70W + .1);
+      tagUI(c, '意外爆款 #1 · 11 月初 录评测遇上 AI 离谱抽风', 1, '#FF9F43');
+      terminalIDE(c, t, S26_1 + .08, S26_2 - .05, {
+        x: 1335, y: 492, w: 910, h: 500, border: '#FF9F43',
+        title: 'REC ● 严肃模型评测录制现场 (11 月初)', status: 'AI 降智翻车',
+        lines: [
+          { at: S26_1 + .15, text: '[原计划] 严谨对比推理能力，做一期标准评测', col: '#72C9FE' },
+          { at: S26_1 + .95, text: '[录制中] 提问基础逻辑题 -> AI 开始一本正经胡说八道', col: '#FFD43B' },
+          { at: S26_1 + 2.10, text: '[AI回复] 陷入离谱死循环，答非所问蠢出新高度...', col: '#FF6B78', bold: true },
+        ],
+        alertAt: T_RAGE - .15,
+        alertCol: '#FFD43B',
+        alertText: '离谱到家 · 黑哥在镜头前当场被气乐了！',
+        alertSub: '原本准备好的严肃评测脚本彻底作废',
+      });
     },
   });
-  flash(T_70W, '#FFD43B', .38, .22);
-  sfx(T_RAGE, 'glitch', -12); sfx(T_70W, 'boom', -10); sfx(T_70W + .15, 'levelup', -11);
+  sfx(T_RAGE, 'glitch', -12);
 
-  // S27 · 12 月初：75 分钟画一只没车把的大白鹅（真实大白鹅实拍帧 m07_goose！）→ 将近 60 万播放！
-  const T_GOOSE = AT('连车把都没有的大白鹅'), T_60W = AT('将近60万播放');
-  shot(S27, S28, {
-    day: GOLDEN, fog: [54, 175], kicks: [[T_GOOSE, .75], [T_60W, 1.05]],
+  // C26_2 · 心里想着爱咋咋地吧，我也不剪了，直接把原片扔了出去
+  shot(S26_2, S26_3, {
+    day: DUSK, fog: [52, 172],
+    focus: [156.0, G + 1, 45.2], layout: 'splitR',
     keys: [
-      K(S27, [160.5, G + 4.4, 53.8], [161.0, G + 4.0, 40.0], 58),
-      K(T_60W, [161.2, G + 5.0, 51.8], [161.0, G + 5.6, 38.5], 55),
+      CK(S26_2, 156.0, G + 1, 45.2, { d: 5.6, bias: .44, elev: .60, fov: 51 }),
+      CK(S26_3, 156.0, G + 1, 45.2, { d: 5.4, bias: .44, elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(161, G + 7, 40, WARM, 16, 1.5),
+    lights: () => VX.light(156, G + 5, 46, WARM, 15, 1.45),
     act: t => {
-      heige(158.0, G + 1, 45.2, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '跑了 75 分钟就这？！' });
-      model('gpt', 162.8, G + 1, 44.8, 'nervous', t, { k: .023, flip: true, tag: '正价 GPT 会员' });
-      if (t >= T_GOOSE - .3) prop(160.4, G + 3.2 + Math.sin(t * 6) * .12, 44.6, 'goose', { k: .044 });
-      if (t >= T_60W) riseSparks(t, 161.0, G + 2.0, 38.0, 4.5, 9.5, [255, 212, 59], 22, 1.3, .08);
+      heige(156.0, G + 1, 45.2, { ...feel('cool', onTwos(t)), view: 'front', poseL: 'out', poseR: 'waveA' }, { tag: '爱咋咋地 · 不剪了！' });
     },
     ui: (c, t) => {
-      tagUI(c, '反转 #2 · 12 月初 正价会员跑 75 分钟画出大白鹅', 1, '#FFD43B');
-      if (t >= T_GOOSE - 1.2) {
-        worldScreen(c, t, T_GOOSE - 1.2, S28 - .08, {
-          key: 'm07_goose',
-          x: 1360, y: 472, w: 860, maxH: 470,
-          beamFrom: [160.4, G + 3.2, 44.6],
-          border: '#FFD43B',
-          badge: '75分钟大作',
-          title: '车轮飞在脖子上 · 连车把都没有的大白鹅',
-        });
-      }
-      if (t >= T_60W - .05) slam(c, t, T_60W - .05, '全网将近 60 万播放！', 195, 88, '#FFD43B', S28 - T_60W + .1);
+      tagUI(c, '彻底放飞 · 0 剪辑 0 包装 直接把翻车原片扔出去', 1, '#FFD43B');
+      pipelineChecklist(c, t, S26_2 + .04, S26_3 - .04, {
+        x: 1330, y: 492, w: 910, border: '#FFD43B',
+        badge: '0 剪辑直发', title: '《本想录个评测视频，气得我不想剪 直接发了》',
+        rowH: 88, gap: 14,
+        steps: [
+          { at: S26_2 + .10, mark: '×', label: '台词精修与废话剪辑：跳过不做', tag: '0 剪辑', col: '#FF9F43' },
+          { at: S26_2 + .85, mark: '×', label: '花哨包装与爆款公式：统统不要', tag: '0 套路', col: '#FF9F43' },
+          { at: S26_2 + 1.65, mark: '✓', label: '保留被气乐的真实反应，原片直接发！', tag: '一键直发', col: '#FFD43B' },
+        ],
+      });
     },
   });
-  flash(T_60W, '#FFD43B', .34, .20);
-  sfx(T_GOOSE, 'pop', -10); sfx(T_60W, 'levelup', -10);
+  sfx(S26_2 + .2, 'pop', -12);
 
-  // S28 · 10 月底 20 秒小日常《哈哈哈哈太颠了》→ 单平台 95 万多播放、2 万 3 千赞！烟花漫天！
-  const T_DIAN = AT('哈哈哈哈太颠了'), T_95W = AT('95万多播放');
-  shot(S28, S29, {
-    day: GOLDEN, fog: [56, 180], kicks: [[T_95W, 1.25]],
+  // C26_3 · 结果全网加起来，干到了将近 70 万播放！（数字狂飙 + 金色礼花）
+  const T_70W = AT('将近70万播放');
+  shot(S26_3, S27_1, {
+    day: GOLDEN, fog: [54, 178], kicks: [[T_70W, 1.10]],
+    focus: [156.0, G + 1, 45.2], layout: 'splitR',
     keys: [
-      K(S28, [165.6, G + 4.4, 56.8], [166.0, G + 4.0, 42.0], 60),
-      K(T_95W, [166.0, G + 4.8, 55.2], [166.0, G + 4.6, 41.0], 58),
+      CK(S26_3, 156.0, G + 1, 45.2, { d: 5.6, bias: .44, elev: .60, fov: 51 }),
+      CK(S27_1, 156.0, G + 1, 45.2, { d: 5.3, bias: .44, elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(166, G + 11, 39, SUN, 18, 1.65),
+    lights: () => VX.light(156, G + 6, 46, SUN, 17, 1.6),
     act: t => {
-      heige(164.0, G + 1, 45.2, { ...feel('laugh', onTwos(t)), view: 'front', poseL: 'cheer', poseR: 'cheer' }, { tag: '随手发 20 秒图个乐', dy: bob(t, 7, .08) });
-      model('deepseek', 167.8, G + 1, 45.0, 'laugh', t, { k: .024, flip: true, tag: '哈哈哈哈太颠了！', dy: bob(t, 8, .08) });
-      if (t >= T_95W - .1) {
-        firework(162.5, G + 11.0, 38.5, t - T_95W);
-        firework(169.5, G + 12.2, 38.5, t - T_95W - .35);
-        firework(166.0, G + 14.5, 37.5, t - T_95W - .70);
-        riseSparks(t, 166.0, G + 2.0, 37.5, 6.0, 14.0, [255, 212, 59], 30, 1.5, .09);
+      heige(156.0, G + 1, 45.2, { ...feel('laugh', onTwos(t)), view: 'front', poseL: 'cheer', poseR: 'cheer' }, { tag: '不剪反而爆了！', dy: bob(t, 7, .06) });
+      burst(t, T_70W, 156.0, G + 3.2, 45.2, [255, 212, 59], 28);
+      riseSparks(t, 156.0, G + 1.5, 44.5, 5.0, 6.0, [255, 212, 59], 24, 1.4, .085);
+    },
+    ui: (c, t) => {
+      skyBeams(c, t, .24);
+      tagUI(c, '打脸暴击 #1 · 不剪的原片干翻了所有精修科普', 1, '#FFD43B');
+      viralDashboard(c, t, S26_3 + .02, S27_1 - .04, {
+        x: 1330, y: 492, w: 920, h: 490, border: '#FFD43B',
+        badge: '全网爆款', title: '0 剪辑翻车原片 · 全网累计真实播放',
+        bigNum: 692415, countAt: S26_3 + .10, countDur: 1.1,
+        fmt: v => `${v.toLocaleString('en-US')} 播放`,
+        bigSize: 78,
+        bigSub: '全网加起来干到将近 70 万播放！（是 Token 科普的 6,400 倍）',
+        chips: [
+          ['剪辑耗时', '0 分钟（原片直出）', '#72C9FE'],
+          ['核心看点', '被 AI 气乐的真脾气', '#FFD43B'],
+          ['全网合计', '近 70 万播放', '#FFD43B'],
+        ],
+      });
+    },
+  });
+  flash(T_70W, '#FFD43B', .34, .20);
+  sfx(T_70W, 'levelup', -10);
+
+  // C27_1 · 12 月初：花正价充会员让 AI 画鹈鹕骑自行车，吭哧吭哧跑了 75 分钟
+  const T_75M = AT('跑了75分钟');
+  shot(S27_1, S27_2, {
+    day: DUSK, fog: [52, 172],
+    focus: [160.1, G + 1, 45.0], layout: 'splitR',
+    keys: [
+      CK(S27_1, 160.1, G + 1, 45.0, { d: 6.6, bias: .44, elev: .66, fov: 53 }),
+      CK(S27_2, 160.1, G + 1, 45.0, { d: 6.3, bias: .44, elev: .62, fov: 52 }),
+    ],
+    lights: () => VX.light(160, G + 5, 46, WARM, 15, 1.45),
+    act: t => {
+      heige(159.2, G + 1, 45.0, { ...feel('thinking', onTwos(t)), view: 'q', poseR: 'chin' }, { tag: '苦等 75 分钟...' });
+      model('gpt', 161.0, G + 1, 44.8, 'nervous', t, { k: .021, flip: true, tag: '吭哧跑图中' });
+    },
+    ui: (c, t) => {
+      tagUI(c, '意外爆款 #2 · 12 月初 花正价充会员测试画鹈鹕', 1, '#FFD43B');
+      viralDashboard(c, t, S27_1 + .06, S27_2 - .04, {
+        x: 1330, y: 492, w: 920, h: 490, border: '#72C9FE',
+        badge: '正价 Pro 会员', title: 'Prompt：“请画一只鹈鹕骑自行车”',
+        heroText: '吭哧吭哧渲染了整整 75 分钟...',
+        heroSize: 44,
+        bigSub: '满怀期待等着看正价旗舰模型的巅峰画技',
+        progress: {
+          from: .12, to: .99, col: '#FF9F43',
+          label: pk => `Generating SVG... ${Math.round(pk * 75)} / 75 min`,
+        },
+        chips: [
+          ['会员等级', '正价付费订阅', '#FFD43B'],
+          ['题目难度', '经典鹈鹕骑单车', '#72C9FE'],
+          ['等待时长', '足足 75 分钟', '#FF9F43'],
+        ],
+      });
+    },
+  });
+  sfx(T_75M, 'tick', -12);
+
+  // C27_2 · 最后交给我一只连车把都没有的大白鹅（真实 m07_goose！）→ 全网又干到将近 60 万播放！
+  const T_60W = AT('将近60万播放');
+  shot(S27_2, S28_1, {
+    day: GOLDEN, fog: [54, 175], kicks: [[S27_2 + .2, .70], [T_60W, 1.0]],
+    focus: [159.6, G + 1, 45.0], layout: 'splitR',
+    keys: [
+      CK(S27_2, 159.6, G + 1, 45.0, { d: 5.8, bias: .45, elev: .62, fov: 52 }),
+      CK(S28_1, 159.6, G + 1, 45.0, { d: 5.5, bias: .45, elev: .60, fov: 51 }),
+    ],
+    lights: () => VX.light(160, G + 6, 46, SUN, 16, 1.55),
+    act: t => {
+      heige(158.7, G + 1, 45.0, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '75 分钟画出个这？！', dy: bob(t, 6, .05) });
+      prop(160.4, G + 1.5 + Math.sin(t * 6) * .08, 45.1, 'goose', { k: .040 });
+      if (t >= T_60W) riseSparks(t, 159.6, G + 1.5, 44.5, 5.0, 6.0, [255, 212, 59], 22, 1.3, .08);
+    },
+    ui: (c, t) => {
+      if (t >= T_60W) skyBeams(c, t, .22);
+      tagUI(c, '离谱交付 · 轮子飞在脖子上 连车把都没有的大白鹅', 1, '#FFD43B');
+      worldScreen(c, t, S27_2 + .06, S28_1 - .06, {
+        key: 'm07_goose',
+        x: 1340, y: 545, w: 860, maxH: 410,
+        beamFrom: [160.4, G + 1.5, 45.1],
+        border: '#FFD43B',
+        badge: '75 分钟大作',
+        title: '随手发条吐槽 -> 全网累计 58.6 万（近 60 万）播放！',
+      });
+      if (t >= T_60W - .05) slam(c, t, T_60W - .05, '全网又干到近 60 万播放！', 168, 66, '#FFD43B', S28_1 - T_60W + .1, -.01, 1340);
+    },
+  });
+  flash(T_60W, '#FFD43B', .30, .18);
+  sfx(S27_2 + .18, 'pop', -10); sfx(T_60W, 'levelup', -10);
+
+  // C28_1 · 最离谱的是 10 月底：不讲任何大道理、没套任何爆款公式，随手发 20 秒小日常（锁焦黑哥，绝不漏人！）
+  shot(S28_1, S28_2, {
+    day: GOLDEN, fog: [54, 178],
+    focus: [164.5, G + 1, 45.2], layout: 'splitR',
+    keys: [
+      CK(S28_1, 164.5, G + 1, 45.2, { d: 5.7, bias: .44, elev: .62, fov: 52 }),
+      CK(S28_2, 164.5, G + 1, 45.2, { d: 5.4, bias: .44, elev: .58, fov: 50 }),
+    ],
+    lights: () => VX.light(165, G + 6, 46, WARM, 16, 1.5),
+    act: t => {
+      heige(164.5, G + 1, 45.2, { ...feel('happy', onTwos(t)), view: 'front', poseL: 'low', poseR: 'waveA' }, { tag: '随手发 20 秒图个乐' });
+      prop(166.1, G + 2.5 + Math.sin(t * 4.5) * .08, 45.2, 'phone', { k: .036 });
+    },
+    ui: (c, t) => {
+      tagUI(c, '最离谱反转 #3 · 10 月底 彻底抛开公式的 20 秒日常', 1, '#FFD43B');
+      pipelineChecklist(c, t, S28_1 + .06, S28_2 - .05, {
+        x: 1330, y: 492, w: 910, border: '#FFD43B',
+        badge: '零套路日常', title: '10 月 25 日晚随手发出的那条 20 秒短视频',
+        rowH: 88, gap: 14,
+        steps: [
+          { at: AT('不想讲任何大道理') - .15, mark: '×', label: '行业深度大道理：一句没讲', tag: '0 说教', col: '#72C9FE' },
+          { at: AT('没套任何爆款公式') - .15, mark: '×', label: '黄金前 3 秒爆款公式：完全没套', tag: '0 公式', col: '#FF9F43' },
+          { at: AT('20秒小日常') - .25,       mark: '✓', label: '纯粹图个乐的 20 秒生活小日常', tag: '仅 20 秒', col: '#FFD43B' },
+        ],
+      });
+    },
+  });
+  sfx(S28_1 + .15, 'pop', -13);
+
+  // C28_2 · 标题就六个字“哈哈哈哈太颠了” -> 单平台 95 万多播放，2 万 3 千多个赞！（黑哥+DeepSeek稳居画面左三分线 + 漫天烟花！）
+  const T_95W = AT('95万多播放');
+  shot(S28_2, S29_1, {
+    day: GOLDEN, fog: [56, 180], kicks: [[T_95W, 1.20]],
+    focus: [165.4, G + 1, 45.2], layout: 'splitR',
+    keys: [
+      CK(S28_2, 165.4, G + 1, 45.2, { d: 6.8, bias: .44, elev: .66, fov: 53 }),
+      CK(T_95W, 165.4, G + 1, 45.2, { d: 6.5, bias: .44, elev: .62, fov: 52 }),
+    ],
+    lights: () => VX.light(165.5, G + 7, 45, SUN, 18, 1.65),
+    act: t => {
+      heige(164.5, G + 1, 45.2, { ...feel('laugh', onTwos(t)), view: 'front', poseL: 'cheer', poseR: 'cheer' }, { tag: '全片最高爆款！', dy: bob(t, 7, .07) });
+      model('deepseek', 166.3, G + 1, 45.0, 'laugh', t, { k: .021, flip: true, tag: '哈哈哈哈太颠了', dy: bob(t, 8, .07) });
+      if (t >= T_95W - .15) {
+        firework(163.5, G + 4.8, 42.5, t - T_95W);
+        firework(167.5, G + 5.2, 42.5, t - T_95W - .35);
+        firework(165.5, G + 5.8, 41.8, t - T_95W - .70);
+        riseSparks(t, 165.4, G + 1.5, 44.5, 6.0, 6.5, [255, 212, 59], 28, 1.5, .09);
       }
     },
     ui: (c, t) => {
       skyBeams(c, t, .26);
-      tagUI(c, '最离谱反转 #3 · 没套任何公式的 20 秒日常', 1, '#FFD43B');
-      if (t >= T_DIAN && t < T_95W) slam(c, t, T_DIAN, '《哈哈哈哈太颠了》', 210, 88, '#FAF6EE', T_95W - T_DIAN + .2);
-      if (t >= T_95W - .05) slam(c, t, T_95W - .05, '95 万+ 播放 · 2.3 万赞！', 205, 90, '#FFD43B', S29 - T_95W + .15);
+      tagUI(c, '封神战绩 · 标题就 6 个字《哈哈哈哈太颠了》', 1, '#FFD43B');
+      viralDashboard(c, t, S28_2 + .04, S29_1 - .06, {
+        x: 1330, y: 492, w: 920, h: 510, border: '#FFD43B',
+        badge: '单平台爆款', title: '标题仅 6 个字：《哈哈哈哈太颠了》（20 秒）',
+        bigNum: t >= T_95W - .3 ? 955397 : 20,
+        countAt: T_95W - .25, countDur: 1.15,
+        fmt: v => t >= T_95W - .3 ? `${v.toLocaleString('en-US')} 播放` : '《哈哈哈哈太颠了》',
+        bigSize: t >= T_95W - .3 ? 78 : 64,
+        bigSub: t >= T_95W - .3 ? '单平台干到 95.5 万播放 · 23,521 个赞！' : '随手起个 6 字标题直接发出',
+        chips: [
+          ['视频时长', '仅 20 秒日常', '#72C9FE'],
+          ['单平台播放', '95.5 万+ 播放', '#FFD43B'],
+          ['真实点赞', '2.35 万+ 点赞', '#FF85A8'],
+        ],
+      });
     },
   });
-  flash(T_95W, '#FFD43B', .42, .25);
+  flash(T_95W, '#FFD43B', .38, .22);
   sfx(T_95W, 'firework', -9); sfx(T_95W + .45, 'firework', -10);
 
-  // S29 · 复盘终极数据对比柱状图 + 陪我一起笑骂 GPT 真蠢 + 活人感与人味最稀缺！
-  const T_500 = AT('也是500播放'), T_LAUGH = AT('陪我一起笑'), T_HUMAN = AT('活人感太重要了');
-  shot(S29, S30, {
-    day: GOLDEN, fog: [54, 178], kicks: [[T_500, .7], [T_HUMAN, .6]],
+  // C29_1 · 复盘盯着后台数字笑出声：拿算法算算法，算得头秃也是 500 播放（5 柱冰火终极对比图）
+  const T_500 = AT('也是500播放');
+  shot(S29_1, S29_2, {
+    day: GOLDEN, fog: [54, 178], kicks: [[T_500, .65]],
+    focus: [152.0, G + 1, 46.2], layout: 'splitR',
     keys: [
-      K(S29, [152.0, G + 5.0, 56.5], [152.0, G + 4.0, 42.0], 60),
-      K(T_HUMAN, [155.0, G + 4.4, 54.0], [156.0, G + 3.4, 43.0], 56),
+      CK(S29_1, 152.0, G + 1, 46.2, { d: 5.6, bias: .45, elev: .62, fov: 52 }),
+      CK(S29_2, 152.0, G + 1, 46.2, { d: 5.3, bias: .45, elev: .58, fov: 50 }),
     ],
-    lights: () => VX.light(154, G + 6, 44, WARM, 16, 1.5),
+    lights: () => VX.light(152, G + 5, 47, WARM, 16, 1.5),
     act: t => {
-      heige(153.2, G + 1, 46.2, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '露真脾气 大家最买账' });
-      model('gpt', 157.8, G + 1, 45.8, 'sad', t, { k: .023, flip: true, tag: '又挨骂了...' });
-      ppl(150.0, G + 1, 46.6, '群友', 'cheer', t, { tag: '哈哈哈太真实！', tagCol: '#FFD43B' });
-      fireflies(t, 154, G + 2.5, 45, 8, 5, 6, [255, 218, 128], 26);
+      heige(152.0, G + 1, 46.2, { ...feel('laugh', onTwos(t)), view: 'q', poseR: 'point' }, { tag: '盯着后台直接看笑了' });
     },
     ui: (c, t) => {
-      if (t < T_HUMAN - .8) {
-        tagUI(c, '后台终极对比 · 算得头秃 500 播 vs 真人脾气近百万', 1, '#FFD43B');
-        kineticBars(c, t, S29 + .15, T_HUMAN - .85, {
-          x: 960, y: 468, w: 1180, h: 500,
-          border: '#FFD43B', badge: '冰火对比', title: '死磕算法公式 vs 真实活人感（全网实测）',
-          items: [
-            { at: S29 + .2, ratio: .04, num: 108, fmt: v => `${v}`, label: 'Token科普', sub: '3个赞', col: '#72C9FE' },
-            { at: T_500 - .2, ratio: .06, num: 500, fmt: v => `~${v}`, label: '套公式科普', sub: '算到头秃', col: '#72C9FE' },
-            { at: T_500 + .4, ratio: .62, num: 60, fmt: v => `近${v}万`, label: '大白鹅吐槽', sub: '随手吐槽', col: '#FF9F43', big: true },
-            { at: T_500 + .7, ratio: .73, num: 70, fmt: v => `近${v}万`, label: '气到不剪', sub: '直接原片', col: '#FF9F43', big: true },
-            { at: T_500 + 1.0, ratio: .96, num: 95, fmt: v => `${v}万+`, label: '太颠了20秒', sub: '纯图一乐', col: '#FFD43B', big: true },
-          ],
-        });
+      tagUI(c, '后台终极对比 · 算得头秃 500 播 vs 真人真脾气近百万', 1, '#FFD43B');
+      kineticBars(c, t, S29_1 + .08, S29_2 - .05, {
+        x: 1325, y: 492, w: 960, h: 530,
+        border: '#FFD43B', badge: '冰火对照', title: '拿算法算算法 vs 真实活人反应（实测对比）',
+        items: [
+          { at: S29_1 + .15, ratio: .05, num: 108, fmt: v => `${v}`, label: 'Token科普', sub: '3个亲友赞', col: '#72C9FE' },
+          { at: T_500 - .35, ratio: .08, num: 500, fmt: v => `~${v}`, label: '套公式算计', sub: '算到头秃', col: '#72C9FE' },
+          { at: T_500 + .05, ratio: .62, num: 59,  fmt: v => `${v}万`, label: '大白鹅吐槽', sub: '75分钟翻车', col: '#FF9F43', big: true },
+          { at: T_500 + .25, ratio: .73, num: 69,  fmt: v => `${v}万`, label: '气乐不剪版', sub: '原片直出', col: '#FF9F43', big: true },
+          { at: T_500 + .45, ratio: .96, num: 96,  fmt: v => `${v}万`, label: '太颠了20秒', sub: '纯图一乐', col: '#FFD43B', big: true },
+        ],
+      });
+    },
+  });
+  sfx(T_500, 'thud', -12);
+
+  // C29_2 · 露出最真实的脾气 -> 大家冲进来陪我一起笑、一起骂 GPT 真蠢（弹幕共鸣狂欢！）
+  const T_LAUGH = AT('陪我一起笑');
+  shot(S29_2, S29_3, {
+    day: GOLDEN, fog: [54, 178],
+    focus: [154.0, G + 1, 46.0], layout: 'splitR',
+    keys: [
+      CK(S29_2, 154.0, G + 1, 46.0, { d: 7.2, bias: .43, elev: .68, fov: 53 }),
+      CK(S29_3, 154.0, G + 1, 46.0, { d: 6.9, bias: .43, elev: .64, fov: 52 }),
+    ],
+    lights: () => VX.light(154, G + 5.5, 47, SUN, 16, 1.5),
+    act: t => {
+      ppl(152.5, G + 1, 46.2, '群友', 'cheer', t, { tag: '太真实了！', tagCol: '#FFD43B' });
+      heige(154.0, G + 1, 46.0, { ...feel('laugh', onTwos(t)), view: 'front', poseL: 'waveA', poseR: 'cheer' }, { tag: '露出真脾气', dy: bob(t, 6, .045) });
+      model('gpt', 155.5, G + 1, 45.9, 'sad', t, { k: .020, flip: true, tag: '又挨骂了' });
+    },
+    ui: (c, t) => {
+      warmBokeh(c, t, .20);
+      tagUI(c, '真实连接 · 不装不端着 观众反而一下子全冲进来了', 1, '#FFD43B');
+      feedCascade(c, t, S29_2 + .06, S29_3 - .05, {
+        x: 1330, y: 492, w: 910, border: '#FFD43B',
+        badge: '评论区狂欢', title: '把真脾气露出来后，大家在评论区笑成一片',
+        items: [
+          { at: S29_2 + .15, tag: '热评 #1', text: '哈哈哈博主被气笑的那一下，演都演不出来！', right: '赞 4.2k', col: '#FFD43B' },
+          { at: T_LAUGH - .2, tag: '热评 #2', text: 'GPT 这波确实蠢哭了，我也天天被它气死', right: '赞 3.1k', col: '#FF9F43' },
+          { at: T_LAUGH + .4, tag: '热评 #3', text: '终于刷到个说人话的活人博主，果断关注了', right: '赞 2.8k', col: '#72C9FE' },
+        ],
+      });
+    },
+  });
+  sfx(T_LAUGH, 'pop', -11);
+
+  // C29_3 · 掏心窝金句：在 AI 铺天盖地批量造内容的时代，活人感太重要了，人味才是最稀缺的东西
+  const T_HUMAN = AT('活人感太重要了');
+  shot(S29_3, S30, {
+    day: GOLDEN, fog: [54, 178], kicks: [[T_HUMAN, .60]],
+    focus: [153.5, G + 1, 46.2], layout: 'center',
+    keys: [
+      CK(S29_3,   153.5, G + 1, 46.2, { d: 5.6, bias: 0, elev: .60, fov: 51 }),
+      CK(T_HUMAN, 153.5, G + 1, 46.2, { d: 5.1, bias: 0, elev: .55, fov: 49 }),
+    ],
+    lights: () => VX.light(153.5, G + 5.5, 47, SUN, 16, 1.5),
+    act: t => {
+      heige(152.5, G + 1, 46.2, { ...feel('happy', onTwos(t)), view: 'q', poseR: 'waveA' }, { tag: '跟朋友聊的掏心窝话' });
+      ppl(154.6, G + 1, 46.2, '钓友', 'happy', t, { flip: true, tag: '老朋友', tagCol: '#FFD43B' });
+      fireflies(t, 153.5, G + 2.4, 46, 7, 5, 5, [255, 218, 128], 28);
+    },
+    ui: (c, t) => {
+      warmBokeh(c, t, .26);
+      if (t < AT('在这个AI铺天盖地') + .4) {
+        tagUI(c, '掏心窝的感悟 · 跟老朋友聊天聊透的一句话', 1, '#FFD43B');
       } else {
-        warmBokeh(c, t, .26);
-        editorialQuote(c, t, T_HUMAN - .5, S30 - .1,
-          'AI 时代的稀缺物',
+        skyBeams(c, t, .20);
+        editorialQuote(c, t, AT('在这个AI铺天盖地') + .4, S30 - .08,
+          'AI 批量造内容的时代',
           '活人感太重要了',
           '人味，才是最稀缺的东西',
-          { size1: 82, size2: 84, col1: '#FAF6EE', col2: '#FFD43B', bgA: .74 });
+          { size1: 84, size2: 86, col1: '#FAF6EE', col2: '#FFD43B', bgA: .80, foot: '算法能批量生成一万篇满分模板，却算不出真人的脾气与温度' });
       }
     },
   });
-  sfx(T_500, 'thud', -12); sfx(T_LAUGH, 'pop', -12); sfx(T_HUMAN, 'chime', -10);
+  sfx(T_HUMAN, 'chime', -10);
 })();

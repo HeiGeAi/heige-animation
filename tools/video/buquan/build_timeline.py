@@ -115,11 +115,32 @@ def soften(text):
     return text
 
 
-def split_long_clause(p, max_len=20):
-    if len(p) <= max_len:
-        return [p]
-    tokens = []
+ATOMIC_WORDS = [
+    "一夜翻身", "底层框架", "技术天才", "解决方案", "记忆管理系统", "双倍效率",
+    "比奇城", "稻草人", "大白鹅", "记忆库", "普通人", "上班族", "老天爷",
+    "英文术语", "爆款公式", "评测视频", "短视频", "长图文", "自媒体", "程序员",
+    "半路出家", "野路子", "民科", "天才", "消息", "翻身", "样子", "嘴里",
+    "那种", "手搓", "项目", "代码", "难处", "工具", "模型", "时代", "数据",
+]
+HINGE_SUFFIXES = ("嘴里", "岁", "里", "后", "时候", "自己", "每天", "一只", "一条")
+ATTACH_PARTICLES = ("的", "了", "着", "地", "得", "们", "吗", "呢", "啊", "吧", "呀")
+
+
+def visual_len(s: str) -> float:
+    tot = 0.0
+    for ch in s:
+        if ch.isspace():
+            tot += 0.25
+        elif ord(ch) < 128:
+            tot += 0.55
+        else:
+            tot += 1.0
+    return tot
+
+
+def tokenize_clause(p: str):
     if HAS_JIEBA:
+        tokens = []
         for m in re.finditer(r"[A-Za-z0-9.\-%]+|[^A-Za-z0-9.\-%]+", p):
             seg = m.group(0)
             if re.match(r"^[A-Za-z0-9.\-%]+$", seg):
@@ -127,20 +148,62 @@ def split_long_clause(p, max_len=20):
             else:
                 tokens.extend(jieba.lcut(seg))
     else:
-        tokens = re.findall(r"[A-Za-z0-9.\-%]+|\s+|.", p)
+        atom_pat = "|".join(re.escape(w) for w in sorted(ATOMIC_WORDS, key=len, reverse=True))
+        pat = rf"\s*[A-Za-z0-9.\-%]+\s*|{atom_pat}|."
+        tokens = re.findall(pat, p)
 
     merged = []
     for tk in tokens:
-        if merged and tk.strip() in ("的", "了", "着", "地", "得", "们", "吗", "呢", "啊", "吧", "呀"):
+        if merged and tk.strip() in ATTACH_PARTICLES:
             merged[-1] += tk
         else:
             merged.append(tk)
+    return merged
 
-    out = []
-    cur = ""
-    target = max(11, min(16, len(p) // 2 + 2))
+
+def split_long_clause(p: str, max_vis: float = 19.2):
+    p = p.strip()
+    total_v = visual_len(p)
+    if total_v <= max_vis:
+        return [p]
+
+    merged = tokenize_clause(p)
+    if len(merged) <= 1:
+        return [p]
+
+    # Balanced midpoint split: never leave orphan 1-4 char tails or split atomic words
+    mid = total_v * 0.48
+    best_idx = None
+    best_score = 1e9
+    acc = 0.0
+    for i in range(1, len(merged)):
+        acc += visual_len(merged[i - 1])
+        left = "".join(merged[:i]).strip()
+        right = "".join(merged[i:]).strip()
+        lv, rv = visual_len(left), visual_len(right)
+        if lv < 5.5 or rv < 5.5:
+            continue
+        if lv > max_vis + 1.5 or rv > max_vis + 1.5:
+            continue
+        score = abs(lv - mid)
+        if left.endswith(HINGE_SUFFIXES):
+            score -= 1.2
+        if score < best_score:
+            best_score = score
+            best_idx = i
+
+    if best_idx is not None:
+        left = "".join(merged[:best_idx]).strip()
+        right = "".join(merged[best_idx:]).strip()
+        res = []
+        for half in (left, right):
+            res.extend(split_long_clause(half, max_vis) if visual_len(half) > max_vis + 1.5 else [half])
+        return res
+
+    # Fallback greedy balanced accumulation
+    out, cur = [], ""
     for tk in merged:
-        if len(cur) >= target and len(cur + tk) > max_len:
+        if visual_len(cur) >= total_v * 0.45 and visual_len(cur + tk) > max_vis:
             out.append(cur.strip())
             cur = tk.lstrip()
         else:
@@ -211,7 +274,7 @@ def parse_script(raw_lines):
             p = re.sub(r"[「」“”‘’\"'《》]", "", p).strip()
             if not p:
                 continue
-            for sp in split_long_clause(p, 20):
+            for sp in split_long_clause(p, 19.2):
                 if sp:
                     clean_parts.append(sp)
         w_for_align = re.sub(r"[「」“”‘’\"'《》，。！？；：、\s]+", "", raw)
