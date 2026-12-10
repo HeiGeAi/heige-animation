@@ -385,7 +385,7 @@
     VX.fill(115, G + 8, 110, 122, G + 8, 114, B.bqGate);
     VX.fill(117, G + 9, 111, 120, G + 9, 113, B.bqGate);
     VX.fill(121, G + 8, 110, 121, G + 11, 110, B.stoneSoft);
-    VX.fill(100, G + 1, 116, 114, G + 1, 122, B.bqMarble);
+    VX.fill(96, G + 1, 116, 118, G + 1, 129, B.bqMarble);
     VX.fill(101, G + 1, 116, 113, G + 1, 116, B.bqGold);
     VX.fill(92, G, 118, 124, G, 120, B.bqGoldPath);
     putTree(94, 111, false, 4);
@@ -407,10 +407,28 @@
   const label = (x, y, z, txt, size, col, t, t0, t1 = 1e9) => { if (t >= t0 && t < t1) LBLS.push([x, y, z, txt, size, col, t - t0, t1 - t]); };
 
   let CUR_LIT_H = .90, CUR_LIT_M = .82;
+  const flipCache = new WeakMap();
+  function flipImg(img) {
+    if (!img || !img.d) return img;
+    if (flipCache.has(img)) return flipCache.get(img);
+    const { w, h, ox, oy, d } = img;
+    const out = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const si = (y * w + x) * 4, di = (y * w + (w - 1 - x)) * 4;
+        out[di] = d[si]; out[di + 1] = d[si + 1]; out[di + 2] = d[si + 2]; out[di + 3] = d[si + 3];
+      }
+    }
+    const res = { d: out, w, h, ox: w - ox, oy };
+    flipCache.set(img, res);
+    return res;
+  }
+
   const hgImg = o => VX.capture((x, y) => heigePx(x, y, { ...o, noShadow: true }));
   function heige(x, y, z, o = {}, ex = {}) {
     const sc = ex.k ?? (1.75 / 87);
-    VX.sprite(hgImg(o), x, y + (ex.dy || 0), z, { k: ex.k, lit: ex.lit ?? CUR_LIT_H, flip: !!o.flip });
+    const fl = !!(o.flip || ex.flip);
+    VX.sprite(hgImg({ ...o, flip: fl }), x, y + Math.max(0, ex.dy || 0), z, { k: ex.k, lit: ex.lit ?? CUR_LIT_H });
     if (!ex.noShadow) VX.shadow(x, y, z, .44);
     if (ex.tag) TAGS.push([x, y + 105 * sc, z, ex.tag, ex.tagCol || '#FFD43B']);
   }
@@ -432,8 +450,16 @@
     const h = W.rows.length;
     const img = VX.capture((x, y) => {
       W.sp.draw(x, y, flip);
-      if (emote && typeof pxEmote === 'function') pxEmote(emote, x + (flip ? -24 : 24), y - h + 8, 1, .5, flip ? -1 : 1);
-    }, 180, 170, 90, 160);
+      if (emote === 'heart') {
+        const hs = new Spr(), hx = x + (flip ? -44 : 44), hy = y - h + 22;
+        hs.rect(hx - 6, hy - 4, 5, 5, '#FF5A78').rect(hx + 1, hy - 4, 5, 5, '#FF5A78')
+          .rect(hx - 8, hy - 2, 16, 5, '#FF5A78').rect(hx - 6, hy + 3, 12, 3, '#FF5A78')
+          .rect(hx - 4, hy + 6, 8, 2, '#FF5A78').rect(hx - 2, hy + 8, 4, 2, '#FF5A78')
+          .rect(hx - 5, hy - 3, 2, 2, '#FFD6E0');
+        hs.outline('#1A0E18');
+        hs.draw(0, 0);
+      }
+    }, 208, 206, 104, 192);
     wifeCapCache.set(cKey, img);
     return img;
   }
@@ -442,12 +468,13 @@
     if (!W) return;
     const hop = o.hop ? Math.sin(clamp01(o.hop) * Math.PI) * .36 : 0;
     const sc = (WIFE_H / W.rows.length) * (ex.scale || 1);
-    const im = wifeImg(pose, !!o.flip, o.emote || '');
-    VX.sprite(im, x, y + hop + (ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_H });
+    const fl = !!(o.flip || ex.flip);
+    const im = wifeImg(pose, fl, o.emote || '');
+    VX.sprite(im, x, y + hop + Math.max(0, ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_H });
     if (!ex.noShadow) VX.shadow(x, y, z, .42);
     if (ex.tag !== false) TAGS.push([x, y + WIFE_H + .24, z, ex.tag || '我老婆', ex.tagCol || '#FFD43B']);
   }
-  // 2D 卡片内嵌正版老婆像素头像徽章
+  // 2D 卡片内嵌正版老婆像素头像徽章（精准对齐五官与黄卫衣领口）
   const wife2DCache = {};
   function drawWifePortrait(c, cx, cy, size = 64, pose = 'cheer') {
     const W = wifeSpriteObj(pose);
@@ -471,16 +498,17 @@
     c.lineWidth = 3; c.strokeStyle = '#FF85A8'; c.stroke();
     c.beginPath(); c.arc(cx, cy, size / 2 - 2, 0, Math.PI * 2); c.clip();
     c.imageSmoothingEnabled = false;
-    c.drawImage(wife2DCache[pose], 18, 6, 56, 56, cx - size * .48, cy - size * .44, size * .96, size * .96);
+    c.drawImage(wife2DCache[pose], 24, 18, 48, 48, cx - size * .48, cy - size * .46, size * .96, size * .96);
     c.restore();
   }
 
   const clImg = o => VX.capture((x, y) => clawdPx(x, y, { ...o, noShadow: true }));
   function clawd(x, y, z, o = {}, ex = {}) {
     const sc = ex.k ?? .018;
-    VX.sprite(clImg(o), x, y + (ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_H, flip: !!o.flip });
+    const fl = !!(o.flip || ex.flip);
+    VX.sprite(clImg({ ...o, flip: fl }), x, y + Math.max(0, ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_H });
     if (!ex.noShadow) VX.shadow(x, y, z, .36);
-    if (ex.tag !== false) TAGS.push([x, y + 96 * sc, z, ex.tag || 'Claude', ex.tagCol || '#FFA882']);
+    if (ex.tag !== false) TAGS.push([x, y + 60 * sc, z, ex.tag || 'Claude', ex.tagCol || '#FFA882']);
   }
   const modCache = new Map();
   function modelImg(name, emo = 'happy', ph = 0) {
@@ -492,13 +520,14 @@
     return img;
   }
   function model(name, x, y, z, emo = 'happy', t = 0, ex = {}) {
-    const ph = Math.floor(t * 4) % 4, sc = ex.k ?? .022;
-    VX.sprite(modelImg(name, emo, ph), x, y + (ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_M, flip: !!ex.flip });
+    const ph = Math.floor(t * 4) % 4, sc = ex.k ?? .021;
+    const raw = modelImg(name, emo, ph);
+    VX.sprite(ex.flip ? flipImg(raw) : raw, x, y + Math.max(0, ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_M });
     if (!ex.noShadow) VX.shadow(x, y, z, .46);
     if (ex.tag !== false) {
       const nmMap = { deepseek: 'DeepSeek', doubao: '豆包', kimi: 'Kimi', gpt: 'GPT', qianwen: '千问', gemini: 'Gemini' };
       const defNm = nmMap[name] || name.toUpperCase();
-      TAGS.push([x, y + 106 * sc, z, ex.tag || defNm, ex.tagCol || (name === 'gpt' ? '#FFA882' : '#72C9FE')]);
+      TAGS.push([x, y + 104 * sc, z, ex.tag || defNm, ex.tagCol || (name === 'gpt' ? '#FFA882' : '#72C9FE')]);
     }
   }
 
@@ -561,10 +590,11 @@
       const wp = mood === 'cheer' || mood === 'happy' ? 'cheer' : mood === 'point' ? 'point' : 'idle';
       return wife(x, y, z, wp, { flip: !!ex.flip }, ex);
     }
-    const walkBob = ex.walk ? -Math.abs(Math.sin(t * 7)) * .07 : 0;
+    const walkBob = ex.walk ? Math.abs(Math.sin(t * 7)) * .07 : 0;
     const sh = ex.shake ? Math.sin(t * 28) * .04 : 0;
     const sc = ex.k ?? (1.72 / 87);
-    VX.sprite(pplImg(role, mood, Math.floor(t * 6) % 2), x + sh, y + walkBob + (ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_M, flip: !!ex.flip });
+    const raw = pplImg(role, mood, Math.floor(t * 6) % 2);
+    VX.sprite(ex.flip ? flipImg(raw) : raw, x + sh, y + walkBob + Math.max(0, ex.dy || 0), z, { k: sc, lit: ex.lit ?? CUR_LIT_M });
     if (!ex.noShadow) VX.shadow(x, y, z, .42);
     if (ex.tag !== false) TAGS.push([x, y + 108 * sc, z, ex.tag || role, ex.tagCol || '#F2E6C8']);
   }
@@ -621,7 +651,10 @@
   PROPS.phone   = mkProp(s => { s.rect(-8, -26, 16, 24, '#222034').rect(-6, -23, 12, 18, '#FFD43B').rect(-2, -4, 4, 2, '#8E8AA8'); }, 36, 40, 18, 34);
   PROPS.book    = mkProp(s => { s.rect(-12, -24, 24, 20, '#D89824').rect(-10, -22, 20, 16, '#FAF2E2').rect(-2, -22, 4, 16, '#D89824'); }, 42, 38, 21, 32);
   PROPS.bulb    = mkProp(s => { s.ell(0, -19, 9, 9, '#FFD43B').rect(-5, -11, 10, 6, '#8E8AA8').rect(-3, -5, 6, 3, '#3A3852').rect(-4, -23, 3, 3, '#FFF8D6'); }, 42, 40, 21, 34);
-  const prop = (x, y, z, name, ex = {}) => { if (PROPS[name]) VX.sprite(PROPS[name], x, y, z, { k: ex.k ?? .026, lit: ex.lit ?? CUR_LIT_H, flip: !!ex.flip }); };
+  const prop = (x, y, z, name, ex = {}) => {
+    const raw = PROPS[name];
+    if (raw) VX.sprite(ex.flip ? flipImg(raw) : raw, x, y, z, { k: ex.k ?? .022, lit: ex.lit ?? CUR_LIT_H });
+  };
 
   // ========================================================================= 3D 粒子与光效
   function burst(t, t0, x, y, z, col = [255, 212, 59], n = 20) {
@@ -724,8 +757,8 @@
   function outlined(c, txt, x, y, size, col = '#FFFFFF', o = {}) {
     c.save(); c.font = `${o.w || 800} ${size}px ${o.mono ? MONO : FONT}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
     if (o.shadow !== false) { c.shadowColor = 'rgba(0,0,0,.62)'; c.shadowBlur = 8; c.shadowOffsetY = 3; }
-    c.lineJoin = 'round'; c.strokeStyle = o.stroke || '#140A10'; c.lineWidth = o.lw ?? Math.max(5, Math.round(size * .18));
-    if (c.lineWidth > 0) c.strokeText(txt, x, y);
+    const lw = o.lw ?? Math.max(5, Math.round(size * .18));
+    if (lw > 0) { c.lineJoin = 'round'; c.strokeStyle = o.stroke || '#140A10'; c.lineWidth = lw; c.strokeText(txt, x, y); }
     c.shadowColor = 'transparent'; c.fillStyle = col; c.fillText(txt, x, y); c.restore();
   }
   function fitText(c, txt, x, y, maxW, size, col = '#FAF6EE', o = {}) {
@@ -736,25 +769,49 @@
     c.restore();
     outlined(c, txt, x, y, sz, col, o);
   }
-  function panel(c, x, y, w, h, border = '#FFD43B', bg = 'rgba(16,13,28,.93)', r = 18) {
+  const HUD_ZONES = window.BUQUAN_HUD_ZONES = [];
+  const addZone = (x0, y0, x1, y1, kind = 'ui') => HUD_ZONES.push({ x0, y0, x1, y1, kind });
+  const hitZone = (x0, y0, x1, y1, pad = 4) => HUD_ZONES.some(z => !(x1 + pad < z.x0 || x0 - pad > z.x1 || y1 + pad < z.y0 || y0 - pad > z.y1));
+
+  function panel(c, x, y, w, h, border = '#FFD43B', bg = 'rgba(16,13,28,.93)', r = 18, track = true) {
+    if (track && w >= 260 && h >= 44) addZone(x, y, x + w, y + h, w >= 560 && h >= 280 ? 'card' : 'ui');
     c.save();
-    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
+    c.shadowColor = 'rgba(0,0,0,.48)'; c.shadowBlur = 24; c.shadowOffsetY = 9;
     c.fillStyle = bg; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
     c.shadowColor = 'transparent';
-    c.strokeStyle = border; c.lineWidth = 3.2; c.stroke();
-    // 顶部细微高光内边
-    c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1.5;
+    if (w >= 640 && h >= 320) {
+      // Subtle motion-design dot grid texture inside large panels
+      c.save();
+      c.beginPath(); c.roundRect(x + 4, y + 66, w - 8, h - 70, Math.max(4, r - 4)); c.clip();
+      c.fillStyle = 'rgba(255,255,255,.028)';
+      for (let gx = x + 28; gx < x + w - 20; gx += 32) {
+        for (let gy = y + 88; gy < y + h - 18; gy += 32) c.fillRect(gx, gy, 2, 2);
+      }
+      c.restore();
+    }
+    c.strokeStyle = border; c.lineWidth = 3.2;
+    c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.11)'; c.lineWidth = 1.5;
     c.beginPath(); c.roundRect(x + 3, y + 3, w - 6, h - 6, Math.max(4, r - 3)); c.stroke();
     c.restore();
   }
-  function cardHeader(c, x0, y0, w, badge, title, col = '#FFD43B') {
+  function cardHeader(c, x0, y0, w, badge, title, col = '#FFD43B', rightRing = null) {
     c.save();
     c.font = `900 19px ${FONT}`;
     const bw = Math.max(108, Math.ceil(c.measureText(badge).width + 26));
     c.fillStyle = col;
     c.beginPath(); c.roundRect(x0 + 20, y0 + 16, bw, 36, 9); c.fill();
     outlined(c, badge, x0 + 20 + bw / 2, y0 + 34, 19, '#140A10', { lw: 0, shadow: false, w: 900 });
-    fitText(c, title, x0 + 32 + bw, y0 + 34, w - bw - 54, 24, '#FAF6EE', { align: 'left', lw: 0, shadow: false, w: 800 });
+    const ringPad = rightRing != null ? 58 : 0;
+    fitText(c, title, x0 + 32 + bw, y0 + 34, w - bw - 54 - ringPad, 24, '#FAF6EE', { align: 'left', lw: 0, shadow: false, w: 800 });
+    if (rightRing != null) {
+      const rx = x0 + w - 38, ry = y0 + 34, rr = 17;
+      c.strokeStyle = 'rgba(255,255,255,.15)'; c.lineWidth = 4;
+      c.beginPath(); c.arc(rx, ry, rr, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = col; c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.arc(rx, ry, rr, -Math.PI / 2, -Math.PI / 2 + clamp01(rightRing) * Math.PI * 2); c.stroke();
+      outlined(c, `${Math.round(clamp01(rightRing) * 100)}`, rx, ry + 1, 12, '#FAF6EE', { lw: 0, shadow: false, mono: true, w: 800 });
+    }
     c.strokeStyle = 'rgba(250,246,238,.12)'; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(x0 + 20, y0 + 64); c.lineTo(x0 + w - 20, y0 + 64); c.stroke();
     c.restore();
@@ -765,25 +822,32 @@
     panel(c, 42, 32, w, 50, col, 'rgba(14,11,24,.90)', 12);
     outlined(c, txt, 42 + w / 2, 57, 26, col, { lw: 0, shadow: false }); c.restore();
   }
-  function slam(c, t, t0, txt, y = 188, size = 78, col = '#FFD43B', hold = 2.0, rot = -.02, cx = 960) {
+  function slam(c, t, t0, txt, y = 162, size = 76, col = '#FFD43B', hold = 2.0, rot = -.015, cx = 960) {
     const dt = t - t0; if (dt < 0 || dt > hold) return;
-    const s = 1 + .38 * Math.exp(-dt * 12), a = fadeIO(t, t0, t0 + hold, .08, .22);
-    c.save(); c.globalAlpha = a; c.translate(cx, y); c.rotate(rot); c.scale(s, s);
+    const s = 1 + .34 * Math.exp(-dt * 12), a = fadeIO(t, t0, t0 + hold, .08, .22);
+    c.save(); c.font = `800 ${size}px ${FONT}`;
+    const hw = (c.measureText(txt).width * s) / 2 + 28, hh2 = (size * s) * .62 + 12;
+    addZone(cx - hw, y - hh2, cx + hw, y + hh2, 'slam');
+    c.globalAlpha = a; c.translate(cx, y); c.rotate(rot); c.scale(s, s);
     outlined(c, txt, 0, 0, size, col, { lw: Math.round(size * .18) }); c.restore();
   }
-  function stamp(c, t, t0, txt, x = 1440, y = 225, col = '#FF5A5A', hold = 2.4) {
+  function stamp(c, t, t0, txt, x = 1580, y = 780, col = '#FF5A5A', hold = 2.4) {
     const dt = t - t0; if (dt < 0 || dt > hold) return;
-    const s = 1 + .72 * Math.exp(-dt * 14), a = fadeIO(t, t0, t0 + hold, .06, .22);
-    c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(-.09); c.scale(s, s);
-    c.font = `900 40px ${FONT}`; const hw = Math.max(142, c.measureText(txt).width / 2 + 30);
-    c.strokeStyle = col; c.lineWidth = 6.5; c.fillStyle = 'rgba(20,10,18,.93)';
-    c.beginPath(); c.roundRect(-hw, -42, hw * 2, 84, 10); c.fill(); c.stroke();
-    outlined(c, txt, 0, 2, 40, col, { lw: 4, shadow: false }); c.restore();
+    const s = 1 + .62 * Math.exp(-dt * 14), a = fadeIO(t, t0, t0 + hold, .06, .22);
+    c.save(); c.font = `900 36px ${FONT}`;
+    const hw = Math.max(136, c.measureText(txt).width / 2 + 28);
+    addZone(x - hw - 14, y - 48, x + hw + 14, y + 48, 'stamp');
+    c.globalAlpha = a; c.translate(x, y); c.rotate(-.07); c.scale(s, s);
+    c.strokeStyle = col; c.lineWidth = 5.5; c.fillStyle = 'rgba(20,10,18,.95)';
+    c.beginPath(); c.roundRect(-hw, -38, hw * 2, 76, 10); c.fill(); c.stroke();
+    outlined(c, txt, 0, 2, 36, col, { lw: 4, shadow: false }); c.restore();
   }
   function letterbox(c, k = 1) {
     if (k <= 0) return;
+    const h = Math.round(70 * k);
+    addZone(0, 0, 1920, h, 'letterbox');
     c.save(); c.fillStyle = `rgba(10,8,16,${.86 * k})`;
-    c.fillRect(0, 0, 1920, Math.round(70 * k));
+    c.fillRect(0, 0, 1920, h);
     c.restore();
   }
 
@@ -809,10 +873,11 @@
 
   function chapterBanner(c, t, t0, t1, num, title, sub, col = '#FFD43B') {
     const a = fadeIO(t, t0, t1, .24, .30); if (a <= 0) return;
+    addZone(0, 275, 1920, 555, 'banner');
     const p = easeOut5(seg01(t, t0, t0 + .60));
     c.save(); c.globalAlpha = a;
-    c.fillStyle = 'rgba(12,10,22,.72)'; c.fillRect(0, 290, 1920, 250);
-    const lw = 720 * p;
+    c.fillStyle = 'rgba(12,10,22,.78)'; c.fillRect(0, 290, 1920, 250);
+    const lw = 760 * p;
     c.fillStyle = col; c.fillRect(960 - lw / 2, 312, lw, 3); c.fillRect(960 - lw / 2, 516, lw, 3);
     outlined(c, num, 960, 352, 25, col, { lw: 0, shadow: false, mono: true, w: 700 });
     c.save(); c.beginPath(); c.rect(180, 374, 1560, 98); c.clip();
@@ -824,6 +889,7 @@
 
   function editorialQuote(c, t, t0, t1, kicker, line1, line2 = '', o = {}) {
     const a = fadeIO(t, t0, t1, .30, .32); if (a <= 0) return;
+    addZone(0, 90, 1920, 918, 'quote');
     const p1 = easeOut5(seg01(t, t0, t0 + .70));
     const p2 = easeOut5(seg01(t, t0 + .40, t0 + 1.1));
     const bgA = o.bgA ?? .78;
@@ -942,9 +1008,11 @@
   }
 
   // “108 次播放 · 3 个赞”专属弹出卡片（内嵌正版懂AI女生老婆像素头像！）
-  function threeLikesCard(c, t, t0, t1, tA, tB, tC) {
+  function threeLikesCard(c, t, t0, t1, tA, tB, tC, o = {}) {
     const a = fadeIO(t, t0, t1, .20, .22); if (a <= 0) return;
-    const x0 = 1065, y0 = 176, w = 795, h = 560;
+    const w = o.w ?? 830, h = 560;
+    const x = o.x ?? 1435, y = o.y ?? 476;
+    const x0 = x - w / 2, y0 = y - h / 2;
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, '#FFD43B', 'rgba(15,12,28,.95)', 20);
     cardHeader(c, x0, y0, w, '真实战绩', 'V004《Token 到底是什么》 · 2 分 42 秒硬核科普', '#FFD43B');
@@ -959,32 +1027,34 @@
       const q = easeBack(seg01(t, rt - .05, rt + .35));
       const ry = y0 + 162 + i * 122;
       c.save(); c.translate(x0 + w / 2, ry + 48); c.scale(.86 + .14 * q, .86 + .14 * q); c.translate(-(x0 + w / 2), -(ry + 48));
-      panel(c, x0 + 28, ry, w - 56, 98, col, 'rgba(28,22,46,.94)', 14);
+      panel(c, x0 + 28, ry, w - 56, 98, col, 'rgba(28,22,46,.94)', 14, false);
       if (kind === 'wife') {
-        drawWifePortrait(c, x0 + 78, ry + 49, 62, 'cheer');
-        outlined(c, left, x0 + 124, ry + 49, 27, col, { align: 'left', lw: 0, shadow: false, w: 900 });
+        drawWifePortrait(c, x0 + 78, ry + 49, 64, 'cheer');
+        outlined(c, left, x0 + 126, ry + 49, 27, col, { align: 'left', lw: 0, shadow: false, w: 900 });
       } else {
         c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.arc(x0 + 78, ry + 49, 30, 0, Math.PI * 2); c.fill();
         c.strokeStyle = col; c.lineWidth = 2.5; c.stroke();
         outlined(c, kind === 'self' ? '黑' : '钓', x0 + 78, ry + 50, 24, col, { lw: 0, shadow: false, w: 900 });
-        outlined(c, left, x0 + 124, ry + 49, 27, col, { align: 'left', lw: 0, shadow: false, w: 900 });
+        outlined(c, left, x0 + 126, ry + 49, 27, col, { align: 'left', lw: 0, shadow: false, w: 900 });
       }
-      fitText(c, right, x0 + w - 52, ry + 49, 380, 25, '#FAF6EE', { align: 'right', lw: 0, shadow: false, w: 800 });
+      fitText(c, right, x0 + w - 48, ry + 49, 390, 25, '#FAF6EE', { align: 'right', lw: 0, shadow: false, w: 800 });
       c.restore();
     });
     c.restore();
   }
 
-  // 凌晨 3:59 · 24 小时径向极坐标钟盘 + 104 天凌晨日历热力矩阵（64/104 天高亮）
-  function midnightDial(c, t, t0, t1, tPeak, tLate) {
+  // 凌晨 3:59 · 24 小时径向极坐标钟盘 + 104 天凌晨日历热力矩阵（64/104 天高亮，指针与数字时钟 100% 同步！）
+  function midnightDial(c, t, t0, t1, tPeak, tLate, o = {}) {
     const a = fadeIO(t, t0, t1, .24, .24); if (a <= 0) return;
-    const x0 = 930, y0 = 152, w = 920, h = 660;
+    const w = 920, h = 650;
+    const x = o.x ?? 1385, y = o.y ?? 480;
+    const x0 = x - w / 2, y0 = y - h / 2;
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, 'rgba(255,212,59,.70)', 'rgba(13,10,25,.95)', 22);
     cardHeader(c, x0, y0, w, '记忆库复盘', '4 个月 3,031 条 AI 对话真实时间分布', '#FFD43B');
 
     // 左半：24h 极坐标雷达钟盘
-    const cx = x0 + 250, cy = y0 + 356, R = 175;
+    const cx = x0 + 250, cy = y0 + 352, R = 172;
     const dist = [1.0, .62, .44, .32, .02, .01, .02, .06, .18, .32, .48, .55, .52, .46, .58, .66, .74, .96, .72, .64, .68, .75, .82, .88];
     const sweep = easeOut3(seg01(t, t0 + .15, t0 + 1.6));
     for (const r of [R * .45, R * .75, R]) {
@@ -1000,24 +1070,35 @@
       c.strokeStyle = isPeak ? '#FFD43B' : isLate ? '#FF6B78' : isNight ? '#72C9FE' : 'rgba(180,174,210,.34)';
       c.lineWidth = isPeak || isLate ? 10 : 5.5; c.lineCap = 'round';
       c.beginPath();
-      c.moveTo(cx + Math.cos(ang) * 42, cy + Math.sin(ang) * 42);
-      c.lineTo(cx + Math.cos(ang) * (42 + len * .78), cy + Math.sin(ang) * (42 + len * .78));
+      c.moveTo(cx + Math.cos(ang) * 44, cy + Math.sin(ang) * 44);
+      c.lineTo(cx + Math.cos(ang) * (44 + len * .78), cy + Math.sin(ang) * (44 + len * .78));
       c.stroke();
     }
     for (const [hr, lbl] of [[0, '00:00'], [6, '06:00'], [12, '12:00'], [18, '18:00']]) {
       const ang = -Math.PI / 2 + hr / 24 * Math.PI * 2;
       outlined(c, lbl, cx + Math.cos(ang) * (R + 26), cy + Math.sin(ang) * (R + 26), 18, hr === 0 ? '#FFD43B' : '#A6A0BE', { lw: 0, shadow: false, mono: true });
     }
-    const handH = t < tPeak ? lerp(18, 24, sm(seg01(t, t0, tPeak))) : t < tLate ? lerp(0, 3.98, sm(seg01(t, tPeak, tLate))) : 3.98;
+    // 指针在 tPeak 精准停驻在 00:00，讲到“最晚的一条”时再扫向 03:59，使指针与中心时间读数完全一致！
+    const lateSweepT0 = Math.max(tPeak + 1.2, tLate - 1.15);
+    const handH = t < tPeak ? lerp(18, 24, sm(seg01(t, t0, tPeak)))
+      : t < lateSweepT0 ? 0
+      : t < tLate ? lerp(0, 3.9834, sm(seg01(t, lateSweepT0, tLate)))
+      : 3.9834;
     const hAng = -Math.PI / 2 + (handH % 24) / 24 * Math.PI * 2;
-    c.strokeStyle = '#FFD43B'; c.lineWidth = 3.5;
-    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(hAng) * (R - 22), cy + Math.sin(hAng) * (R - 22)); c.stroke();
+    c.strokeStyle = t >= tLate - .1 ? '#FF6B78' : '#FFD43B'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(hAng) * (R - 20), cy + Math.sin(hAng) * (R - 20)); c.stroke();
     const msgCnt = Math.round(3031 * easeOut3(seg01(t, t0, t0 + 1.4)));
-    outlined(c, t >= tLate ? '03:59' : t >= tPeak ? '00:00' : `${msgCnt}`, cx, cy, 30, t >= tLate ? '#FF6B78' : '#FFD43B', { lw: 4, mono: true });
-    outlined(c, t >= tPeak ? '0 点 251 条 · 全天最高' : '24 小时消息分布', cx, y0 + h - 42, 21, '#FFD43B', { lw: 0, shadow: false, w: 800 });
+    let centerTxt = `${msgCnt} 条`;
+    if (t >= tPeak) {
+      const hhMod = Math.floor(handH % 24);
+      const mmMod = Math.min(59, Math.floor(((handH % 24) - hhMod) * 60));
+      centerTxt = t >= tLate ? '03:59' : `${String(hhMod).padStart(2, '0')}:${String(mmMod).padStart(2, '0')}`;
+    }
+    outlined(c, centerTxt, cx, cy, 29, t >= tLate - .1 ? '#FF6B78' : '#FFD43B', { lw: 4, mono: true });
+    outlined(c, t >= tLate ? '最晚一条发在凌晨 03:59' : t >= tPeak ? '0 点 251 条 · 全天峰值' : '24 小时对话密度雷达', cx, y0 + h - 38, 21, t >= tLate ? '#FF6B78' : '#FFD43B', { lw: 0, shadow: false, w: 800 });
 
-    // 右半：104 天凌晨日历热力矩阵（13 列 × 8 行 = 104 天，64 天亮琥珀金/冰蓝）
-    const gx0 = x0 + 505, gy0 = y0 + 128, cell = 25, gap = 5;
+    // 右半：104 天凌晨日历热力矩阵（13 列 × 8 行 = 104 天，64 天亮琥珀金）
+    const gx0 = x0 + 505, gy0 = y0 + 126, cell = 25, gap = 5;
     outlined(c, '104 天凌晨在线记录（64 天亮灯）', gx0 + 188, gy0 - 24, 21, '#72C9FE', { lw: 0, shadow: false, w: 800 });
     let litCount = 0;
     const revealN = Math.round(104 * easeOut3(seg01(t, t0 + .25, t0 + 1.8)));
@@ -1030,11 +1111,10 @@
       c.fillStyle = !show ? 'rgba(255,255,255,.04)' : (idx === 97 && t >= tLate - .1) ? '#FF5A6E' : isMid ? '#FFD43B' : 'rgba(114,201,254,.14)';
       c.beginPath(); c.roundRect(cxCell, cyCell, cell, cell, 5); c.fill();
     }
-    // 右下关键指标卡
     const statY = gy0 + 8 * (cell + gap) + 22;
-    panel(c, gx0, statY, 386, 108, t >= tLate ? '#FF6B78' : '#72C9FE', 'rgba(24,19,42,.92)', 14);
+    panel(c, gx0, statY, 386, 108, t >= tLate ? '#FF6B78' : '#72C9FE', 'rgba(24,19,42,.92)', 14, false);
     outlined(c, `凌晨敲字天数：${litCount} / 104 天`, gx0 + 193, statY + 34, 23, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
-    outlined(c, t >= tLate ? '最晚一条消息：凌晨 03:59' : '累计发送消息：3,031 条', gx0 + 193, statY + 74, 24, t >= tLate ? '#FF6B78' : '#FFD43B', { lw: 0, shadow: false, w: 900 });
+    outlined(c, t >= tLate ? '最晚发送时刻：03:59 AM' : '累计发送消息：3,031 条', gx0 + 193, statY + 74, 24, t >= tLate ? '#FF6B78' : '#FFD43B', { lw: 0, shadow: false, w: 900 });
     c.restore();
   }
 
@@ -1090,7 +1170,7 @@
     [['#FF5A5A', 28], ['#FFD43B', 54], ['#72C9FE', 80]].forEach(([dc, dx]) => {
       c.fillStyle = dc; c.beginPath(); c.arc(x0 + dx, y0 + 29, 8, 0, Math.PI * 2); c.fill();
     });
-    fitText(c, o.title || 'terminal', x0 + w / 2, y0 + 29, w - 220, 21, '#D8D0E8', { lw: 0, shadow: false, mono: true, w: 700 });
+    fitText(c, o.title || 'terminal', x0 + 106, y0 + 29, w - (o.status ? 275 : 135), 21, '#D8D0E8', { align: 'left', lw: 0, shadow: false, mono: true, w: 700 });
     if (o.status) outlined(c, o.status, x0 + w - 24, y0 + 29, 19, o.border || '#FFD43B', { align: 'right', lw: 0, shadow: false, mono: true, w: 800 });
 
     const lines = o.lines || [];
@@ -1123,53 +1203,62 @@
     c.restore();
   }
 
-  // 组件 C：双栏强反差对比看板 vsSplitCard（科班大神 vs 半路出家、我的10岁 vs 别人10岁、早睡flag vs 凌晨三四点、AI眼里BUG vs 人类意外礼物）
+  // 组件 C：双栏强反差对比看板 vsSplitCard（升级动态能量对照条与徽章层次）
   function vsSplitCard(c, t, t0, t1, o) {
     const a = fadeIO(t, t0, t1, .20, .22); if (a <= 0) return;
-    const x = o.x ?? 1320, y = o.y ?? 492, w = o.w ?? 980, h = o.h ?? 550;
+    const x = o.x ?? 1335, y = o.y ?? 492, w = o.w ?? 950, h = o.h ?? 550;
     const x0 = x - w / 2, y0 = Math.max(108, Math.min(902 - h, y - h / 2));
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, o.border || '#FFD43B', 'rgba(14,11,26,.95)', 20);
     cardHeader(c, x0, y0, w, o.badge || '鲜明对比', o.title || '', o.border || '#FFD43B');
     const colW = (w - 76) / 2, cy0 = y0 + 82, ch = h - 104;
     const L = o.left || {}, R = o.right || {};
-    [[L, x0 + 24, t0 + .10], [R, x0 + 52 + colW, o.rightAt ?? (t0 + .35)]].forEach(([side, sx, sat]) => {
+    [[L, x0 + 24, t0 + .10, 0], [R, x0 + 52 + colW, o.rightAt ?? (t0 + .35), 1]].forEach(([side, sx, sat, sIdx]) => {
       const p = easeOut5(seg01(t, sat, sat + .45));
       if (p <= 0) return;
       c.save(); c.globalAlpha = a * p;
       const scol = side.col || '#72C9FE';
-      panel(c, sx, cy0 + (1 - p) * 24, colW, ch, scol, side.bg || 'rgba(24,20,42,.92)', 16);
+      const yShift = (1 - p) * 22;
+      panel(c, sx, cy0 + yShift, colW, ch, scol, side.bg || 'rgba(24,20,42,.92)', 16, false);
       c.fillStyle = scol;
-      c.beginPath(); c.roundRect(sx + 16, cy0 + 16 + (1 - p) * 24, colW - 32, 48, 10); c.fill();
-      fitText(c, side.head || '', sx + colW / 2, cy0 + 40 + (1 - p) * 24, colW - 48, 25, '#140A10', { lw: 0, shadow: false, w: 900 });
+      c.beginPath(); c.roundRect(sx + 16, cy0 + 16 + yShift, colW - 32, 48, 10); c.fill();
+      fitText(c, side.head || '', sx + colW / 2, cy0 + 40 + yShift, colW - 48, 25, '#140A10', { lw: 0, shadow: false, w: 900 });
       (side.rows || []).forEach((r, idx) => {
-        const ry = cy0 + 98 + idx * 74 + (1 - p) * 24;
-        if (ry > cy0 + ch - 28) return;
-        c.fillStyle = 'rgba(255,255,255,.05)';
-        c.beginPath(); c.roundRect(sx + 16, ry - 24, colW - 32, 54, 10); c.fill();
-        fitText(c, r, sx + colW / 2, ry + 3, colW - 52, 23, '#FAF6EE', { lw: 0, shadow: false, w: 700 });
+        const ry = cy0 + 96 + idx * 68 + yShift;
+        if (ry > cy0 + ch - 68) return;
+        c.fillStyle = 'rgba(255,255,255,.055)';
+        c.beginPath(); c.roundRect(sx + 16, ry - 23, colW - 32, 50, 10); c.fill();
+        c.fillStyle = scol;
+        c.beginPath(); c.roundRect(sx + 16, ry - 15, 5, 34, 3); c.fill();
+        fitText(c, r, sx + colW / 2 + 3, ry + 2, colW - 56, 22, '#FAF6EE', { lw: 0, shadow: false, w: 700 });
       });
+      // 底部动态对比量表条
+      const mVal = side.meter ?? (sIdx === 0 ? .58 : .90);
+      const my = cy0 + ch - 58 + yShift;
+      c.fillStyle = 'rgba(255,255,255,.08)';
+      c.beginPath(); c.roundRect(sx + 20, my, colW - 40, 11, 5); c.fill();
+      c.fillStyle = scol;
+      c.beginPath(); c.roundRect(sx + 20, my, Math.max(14, (colW - 40) * mVal * p), 11, 5); c.fill();
       if (side.foot) {
-        fitText(c, side.foot, sx + colW / 2, cy0 + ch - 30 + (1 - p) * 24, colW - 36, 23, scol, { lw: 0, shadow: false, w: 900 });
+        fitText(c, side.foot, sx + colW / 2, cy0 + ch - 25 + yShift, colW - 36, 22, scol, { lw: 0, shadow: false, w: 900 });
       }
       c.restore();
     });
-    // 中央 VS 徽章
     const vp = easeBack(seg01(t, t0 + .25, t0 + .60));
     if (vp > 0) {
       c.save(); c.translate(x, cy0 + ch / 2); c.scale(vp, vp);
       c.fillStyle = '#140A10'; c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#FFD43B'; c.lineWidth = 4; c.stroke();
-      outlined(c, o.vsText || 'VS', 0, 1, 23, '#FFD43B', { lw: 0, shadow: false, w: 900 });
+      outlined(c, o.vsText || 'VS', 0, 1, 22, '#FFD43B', { lw: 0, shadow: false, w: 900 });
       c.restore();
     }
     c.restore();
   }
 
-  // 组件 D：动态蜿蜒路径与人生节点地图 journeyMap（非科班4站来路、踩坑变垫脚石、最优直线vs人生弯路、砍掉死胡同腾出金大道）
+  // 组件 D：动态蜿蜒路径与人生节点地图 journeyMap（升级实时游标彗星 + 呼吸光环）
   function journeyMap(c, t, t0, t1, o) {
     const a = fadeIO(t, t0, t1, .20, .22); if (a <= 0) return;
-    const x = o.x ?? 1320, y = o.y ?? 492, w = o.w ?? 980, h = o.h ?? 540;
+    const x = o.x ?? 1335, y = o.y ?? 492, w = o.w ?? 950, h = o.h ?? 535;
     const x0 = x - w / 2, y0 = Math.max(108, Math.min(902 - h, y - h / 2));
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, o.border || '#FFD43B', 'rgba(14,11,26,.95)', 20);
@@ -1177,20 +1266,19 @@
 
     const nodes = (o.nodes || []).map(nd => ({
       ...nd,
-      px: x0 + 70 + nd.nx * (w - 140),
-      py: y0 + 115 + nd.ny * (h - 190),
+      px: x0 + 74 + nd.nx * (w - 148),
+      py: y0 + 118 + nd.ny * (h - 196),
     }));
 
-    // 可选：灰暗虚线“AI 标准直线”（用于对比弯路）
     if (o.straightLine && nodes.length >= 2) {
       c.save();
-      c.strokeStyle = 'rgba(114,201,254,.35)'; c.lineWidth = 4; c.setLineDash([12, 10]);
+      c.strokeStyle = 'rgba(114,201,254,.36)'; c.lineWidth = 4; c.setLineDash([12, 10]);
       c.beginPath(); c.moveTo(nodes[0].px, nodes[0].py); c.lineTo(nodes[nodes.length - 1].px, nodes[nodes.length - 1].py); c.stroke();
       outlined(c, o.straightLabel || 'AI 算出的理论直线最优解', (nodes[0].px + nodes[nodes.length - 1].px) / 2, Math.min(nodes[0].py, nodes[nodes.length - 1].py) - 24, 19, '#72C9FE', { lw: 0, shadow: false, w: 700 });
       c.restore();
     }
 
-    // 绘制节点间渐进点亮的金线弯路
+    let cometPos = null;
     for (let i = 0; i < nodes.length - 1; i++) {
       const n1 = nodes[i], n2 = nodes[i + 1];
       const segU = easeOut3(seg01(t, n2.at != null ? n2.at - .35 : (t0 + .2 + i * .35), n2.at != null ? n2.at + .15 : (t0 + .6 + i * .35)));
@@ -1200,29 +1288,42 @@
       c.strokeStyle = n2.dead ? 'rgba(160,150,185,.32)' : (n2.col || '#FFD43B');
       c.lineWidth = n2.dead ? 4 : 7; c.lineCap = 'round';
       c.beginPath(); c.moveTo(n1.px, n1.py);
-      const steps = 20, maxStep = Math.ceil(steps * segU);
+      const steps = 24, maxStep = Math.ceil(steps * segU);
+      let lx = n1.px, ly = n1.py;
       for (let s = 1; s <= maxStep; s++) {
         const u = (s / steps) * segU;
-        const qx = (1 - u) * (1 - u) * n1.px + 2 * (1 - u) * u * mx + u * u * n2.px;
-        const qy = (1 - u) * (1 - u) * n1.py + 2 * (1 - u) * u * my + u * u * n2.py;
-        c.lineTo(qx, qy);
+        lx = (1 - u) * (1 - u) * n1.px + 2 * (1 - u) * u * mx + u * u * n2.px;
+        ly = (1 - u) * (1 - u) * n1.py + 2 * (1 - u) * u * my + u * u * n2.py;
+        c.lineTo(lx, ly);
       }
       c.stroke(); c.restore();
+      if (!n2.dead) cometPos = [lx, ly, n2.col || '#FFD43B'];
+    }
+    if (cometPos) {
+      const [cx2, cy2, cCol] = cometPos;
+      const pr = 13 + 5 * Math.sin(t * 7);
+      c.save();
+      c.fillStyle = 'rgba(255,212,59,.26)'; c.beginPath(); c.arc(cx2, cy2, pr, 0, Math.PI * 2); c.fill();
+      c.fillStyle = cCol; c.beginPath(); c.arc(cx2, cy2, 7, 0, Math.PI * 2); c.fill();
+      c.restore();
     }
 
-    // 节点徽章与文案卡
     nodes.forEach((nd, i) => {
       const at = nd.at ?? (t0 + .12 + i * .32);
       if (t < at - .05) return;
       const p = easeBack(seg01(t, at - .05, at + .32));
       const ncol = nd.dead ? '#8E88A8' : (nd.col || '#FFD43B');
       c.save(); c.translate(nd.px, nd.py); c.scale(p, p);
+      if (!nd.dead) {
+        c.strokeStyle = 'rgba(255,212,59,.25)'; c.lineWidth = 2.5;
+        c.beginPath(); c.arc(0, 0, 32 + 3 * Math.sin(t * 4 + i), 0, Math.PI * 2); c.stroke();
+      }
       c.fillStyle = '#18132C'; c.beginPath(); c.arc(0, 0, 26, 0, Math.PI * 2); c.fill();
       c.strokeStyle = ncol; c.lineWidth = 4.5; c.stroke();
-      outlined(c, nd.icon || String(i + 1), 0, 1, 21, ncol, { lw: 0, shadow: false, w: 900 });
-      const boxW = nd.w || 200;
+      outlined(c, nd.icon || String(i + 1), 0, 1, 20, ncol, { lw: 0, shadow: false, w: 900 });
+      const boxW = nd.w || 204;
       const dy = nd.above ? -66 : 56;
-      panel(c, -boxW / 2, dy - 28, boxW, nd.sub ? 70 : 50, ncol, 'rgba(22,18,40,.95)', 12);
+      panel(c, -boxW / 2, dy - 28, boxW, nd.sub ? 70 : 50, ncol, 'rgba(22,18,40,.95)', 12, false);
       fitText(c, nd.label, 0, dy - (nd.sub ? 8 : 3), boxW - 22, 22, nd.dead ? '#B0A8C8' : '#FAF6EE', { lw: 0, shadow: false, w: 800 });
       if (nd.sub) fitText(c, nd.sub, 0, dy + 22, boxW - 20, 17, ncol, { lw: 0, shadow: false, w: 700 });
       if (nd.dead) {
@@ -1232,34 +1333,46 @@
       c.restore();
     });
 
-    if (o.foot) fitText(c, o.foot, x, y0 + h - 30, w - 60, 22, '#FFD43B', { lw: 0, shadow: false, w: 800 });
+    if (o.foot) fitText(c, o.foot, x, y0 + h - 28, w - 60, 22, '#FFD43B', { lw: 0, shadow: false, w: 800 });
     c.restore();
   }
 
-  // 组件 E：流水线清单 / 标签叠印 / 人话翻译漏斗 pipelineChecklist
+  // 组件 E：流水线清单 / 标签叠印 pipelineChecklist（升级纵向流光时间脊线 + 顶栏进度圆环）
   function pipelineChecklist(c, t, t0, t1, o) {
     const a = fadeIO(t, t0, t1, .18, .20); if (a <= 0) return;
-    const x = o.x ?? 1330, y = o.y ?? 492, w = o.w ?? 900, steps = o.steps || [];
+    const x = o.x ?? 1335, y = o.y ?? 492, w = o.w ?? 900, steps = o.steps || [];
     const rowH = o.rowH ?? 76, gap = o.gap ?? 12;
     const extraBar = o.meterLabel ? 78 : 20;
     const h = 94 + steps.length * (rowH + gap) + extraBar;
     const x0 = x - w / 2, y0 = Math.max(108, Math.min(902 - h, y - h / 2));
+    let doneCnt = 0;
+    steps.forEach((st, i) => { if (t >= (st.at ?? (t0 + .12 + i * .25))) doneCnt++; });
+    const mk = steps.length ? doneCnt / steps.length : 1;
+
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, o.border || '#FFD43B', 'rgba(14,11,26,.95)', 20);
-    cardHeader(c, x0, y0, w, o.badge || '执行清单', o.title || '', o.border || '#FFD43B');
+    cardHeader(c, x0, y0, w, o.badge || '执行清单', o.title || '', o.border || '#FFD43B', mk);
 
-    let doneCnt = 0;
+    if (steps.length > 1) {
+      const sy0 = y0 + 82 + rowH / 2, sy1 = y0 + 82 + (steps.length - 1) * (rowH + gap) + rowH / 2;
+      c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(x0 + 64, sy0); c.lineTo(x0 + 64, sy1); c.stroke();
+      if (doneCnt > 1) {
+        const fy = y0 + 82 + (doneCnt - 1) * (rowH + gap) + rowH / 2;
+        c.strokeStyle = o.border || '#FFD43B'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(x0 + 64, sy0); c.lineTo(x0 + 64, fy); c.stroke();
+      }
+    }
+
     steps.forEach((st, i) => {
       const at = st.at ?? (t0 + .12 + i * .25);
       const active = t >= at;
-      if (active) doneCnt++;
       const p = active ? easeBack(seg01(t, at, at + .32)) : 1;
       const ry = y0 + 82 + i * (rowH + gap);
       const scol = active ? (st.col || o.border || '#FFD43B') : 'rgba(160,154,190,.28)';
       c.save();
       if (active) { c.translate(x, ry + rowH / 2); c.scale(.94 + .06 * p, .94 + .06 * p); c.translate(-x, -(ry + rowH / 2)); }
-      panel(c, x0 + 24, ry, w - 48, rowH, scol, active ? (st.bg || 'rgba(28,22,48,.94)') : 'rgba(18,15,32,.65)', 13);
-      // 左侧状态徽章
+      panel(c, x0 + 24, ry, w - 48, rowH, scol, active ? (st.bg || 'rgba(28,22,48,.94)') : 'rgba(18,15,32,.65)', 13, false);
       c.fillStyle = scol;
       c.beginPath(); c.roundRect(x0 + 42, ry + (rowH - 40) / 2, 44, 40, 9); c.fill();
       outlined(c, active ? (st.mark || '✓') : String(i + 1), x0 + 64, ry + rowH / 2 + 1, 23, active ? '#140A10' : '#8E88A8', { lw: 0, shadow: false, w: 900 });
@@ -1272,7 +1385,6 @@
 
     if (o.meterLabel) {
       const my = y0 + h - 54;
-      const mk = steps.length ? doneCnt / steps.length : 1;
       c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.roundRect(x0 + 28, my - 14, w - 56, 32, 10); c.fill();
       c.fillStyle = o.meterCol || o.border || '#FFD43B';
       if (mk > 0) { c.beginPath(); c.roundRect(x0 + 30, my - 12, (w - 60) * mk, 28, 8); c.fill(); }
@@ -1281,15 +1393,16 @@
     c.restore();
   }
 
-  // 组件 F：3D 翻转炼金卡片 flipAlchemyCard（短板 -> 关注我的护城河、删库废墟 -> 117万记忆底座、AI眼里的BUG -> 人生的礼物）
+  // 组件 F：3D 翻转炼金卡片 flipAlchemyCard
   function flipAlchemyCard(c, t, t0, t1, flipAt, o) {
     const a = fadeIO(t, t0, t1, .20, .22); if (a <= 0) return;
-    const x = o.x ?? 1330, y = o.y ?? 492, w = o.w ?? 900, h = o.h ?? 480;
+    const x = o.x ?? 1335, y = o.y ?? 492, w = o.w ?? 900, h = o.h ?? 480;
     const u = sm(seg01(t, flipAt - .22, flipAt + .28));
     const after = u >= .5;
     const scaleX = Math.max(.06, Math.abs(Math.cos(u * Math.PI)));
     const side = after ? o.after : o.before;
     const col = side.col || (after ? '#FFD43B' : '#FF6B78');
+    addZone(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 'card');
     c.save(); c.globalAlpha = a;
     if (after) {
       const glowA = (1 - Math.abs(u - .65)) * .28;
@@ -1300,21 +1413,21 @@
     }
     c.translate(x, y); c.scale(scaleX, 1 + (1 - scaleX) * .08); c.translate(-x, -y);
     const x0 = x - w / 2, y0 = y - h / 2;
-    panel(c, x0, y0, w, h, col, side.bg || (after ? 'rgba(24,19,38,.96)' : 'rgba(26,14,24,.95)'), 22);
+    panel(c, x0, y0, w, h, col, side.bg || (after ? 'rgba(24,19,38,.96)' : 'rgba(26,14,24,.95)'), 22, false);
     cardHeader(c, x0, y0, w, side.badge || (after ? '今日护城河' : '昔日心结'), side.kicker || '', col);
     fitText(c, side.main || '', x, y0 + 188, w - 80, 56, col, { lw: 6, w: 900 });
     (side.bullets || []).forEach((b, idx) => {
       const by = y0 + 292 + idx * 66;
-      panel(c, x0 + 48, by - 26, w - 96, 52, 'rgba(255,255,255,.16)', 'rgba(255,255,255,.05)', 11);
+      panel(c, x0 + 48, by - 26, w - 96, 52, 'rgba(255,255,255,.16)', 'rgba(255,255,255,.05)', 11, false);
       fitText(c, b, x, by, w - 130, 25, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
     });
     c.restore();
   }
 
-  // 组件 G：爆款数据与创作现场看板 viralDashboard（0剪辑直发70万、75分钟进度条60万、20秒小日常《哈哈哈哈太颠了》95.5万、删号确认弹窗）
+  // 组件 G：爆款数据与创作现场看板 viralDashboard（升级动态指数增长波形图 + 弹窗交互按钮）
   function viralDashboard(c, t, t0, t1, o) {
     const a = fadeIO(t, t0, t1, .18, .20); if (a <= 0) return;
-    const x = o.x ?? 1330, y = o.y ?? 492, w = o.w ?? 920, h = o.h ?? 520;
+    const x = o.x ?? 1335, y = o.y ?? 492, w = o.w ?? 920, h = o.h ?? 525;
     const x0 = x - w / 2, y0 = Math.max(108, Math.min(902 - h, y - h / 2));
     const col = o.border || '#FFD43B';
     c.save(); c.globalAlpha = a;
@@ -1323,18 +1436,54 @@
 
     if (o.bigNum != null) {
       const k = easeOut5(seg01(t, o.countAt ?? t0 + .15, (o.countAt ?? t0 + .15) + (o.countDur || .95)));
+      // 动态增长面积曲线（让大数字看板具备真正的动态数据可视化质感）
+      if (o.sparkline !== false && !o.progress) {
+        const sx0 = x0 + 54, sw = w - 108, syBase = y0 + 360, sh = 76;
+        c.save();
+        c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(sx0, syBase); c.lineTo(sx0 + sw, syBase); c.stroke();
+        const pts = [];
+        const steps = 28, maxS = Math.max(2, Math.round(steps * k));
+        for (let i = 0; i <= maxS; i++) {
+          const u = i / steps;
+          const curve = Math.pow(u, 2.3) * .86 + Math.sin(u * 11) * .04 * u + .08;
+          pts.push([sx0 + sw * u, syBase - sh * clamp01(curve)]);
+        }
+        const ag = c.createLinearGradient(0, syBase - sh, 0, syBase);
+        ag.addColorStop(0, col === '#72C9FE' ? 'rgba(114,201,254,.26)' : 'rgba(255,212,59,.28)');
+        ag.addColorStop(1, 'rgba(255,212,59,0)');
+        c.fillStyle = ag;
+        c.beginPath(); c.moveTo(pts[0][0], syBase);
+        pts.forEach(([px2, py2]) => c.lineTo(px2, py2));
+        c.lineTo(pts[pts.length - 1][0], syBase); c.closePath(); c.fill();
+        c.strokeStyle = col; c.lineWidth = 3.5; c.lineCap = 'round';
+        c.beginPath(); pts.forEach(([px2, py2], idx) => idx ? c.lineTo(px2, py2) : c.moveTo(px2, py2)); c.stroke();
+        const [lx, ly] = pts[pts.length - 1];
+        c.fillStyle = col; c.beginPath(); c.arc(lx, ly, 6, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
       const val = Math.round(o.bigNum * k);
       const disp = o.fmt ? o.fmt(val) : val.toLocaleString('en-US');
-      outlined(c, disp, x, y0 + 186, o.bigSize || 92, col, { lw: 8, mono: true, w: 900 });
-      if (o.bigSub) fitText(c, o.bigSub, x, y0 + 266, w - 80, 29, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
+      outlined(c, disp, x, y0 + 168, o.bigSize || 88, col, { lw: 8, mono: true, w: 900 });
+      if (o.bigSub) fitText(c, o.bigSub, x, y0 + 244, w - 80, 27, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
     } else if (o.heroText) {
-      fitText(c, o.heroText, x, y0 + 180, w - 80, o.heroSize || 58, col, { lw: 6, w: 900 });
-      if (o.bigSub) fitText(c, o.bigSub, x, y0 + 255, w - 80, 27, '#FAF6EE', { lw: 0, shadow: false, w: 700 });
+      fitText(c, o.heroText, x, y0 + 166, w - 80, o.heroSize || 52, col, { lw: 6, w: 900 });
+      if (o.bigSub) fitText(c, o.bigSub, x, y0 + 236, w - 80, 26, '#FAF6EE', { lw: 0, shadow: false, w: 700 });
+      if (o.modalBtns) {
+        const by = y0 + 286;
+        panel(c, x - 270, by, 240, 56, '#72C9FE', 'rgba(24,22,44,.95)', 12, false);
+        outlined(c, o.modalBtns[0], x - 150, by + 28, 22, '#D8D0E8', { lw: 0, shadow: false, w: 800 });
+        const pulse = .95 + .05 * Math.sin(t * 9);
+        c.save(); c.translate(x + 150, by + 28); c.scale(pulse, pulse);
+        panel(c, -125, -28, 250, 56, '#FF5A5A', 'rgba(84,18,30,.96)', 12, false);
+        outlined(c, o.modalBtns[1], 0, 1, 23, '#FFD43B', { lw: 0, shadow: false, w: 900 });
+        c.restore();
+      }
     }
 
     if (o.progress) {
       const pk = lerp(o.progress.from ?? 0, o.progress.to ?? 1, sm(seg01(t, t0 + .15, t1 - .35)));
-      const py = y0 + 318;
+      const py = y0 + 306;
       c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(x0 + 48, py, w - 96, 40, 12); c.fill();
       c.fillStyle = o.progress.col || col;
       c.beginPath(); c.roundRect(x0 + 52, py + 4, Math.max(18, (w - 104) * pk), 32, 9); c.fill();
@@ -1343,27 +1492,26 @@
 
     const chips = o.chips || [];
     if (chips.length) {
-      const cy = y0 + h - 102, cw = (w - 72 - (chips.length - 1) * 16) / chips.length;
+      const cy = y0 + h - 100, cw = (w - 72 - (chips.length - 1) * 16) / chips.length;
       chips.forEach(([kLbl, vLbl, cCol], idx) => {
         const cxChip = x0 + 36 + idx * (cw + 16);
-        panel(c, cxChip, cy, cw, 78, cCol || col, 'rgba(26,21,46,.94)', 13);
-        fitText(c, kLbl, cxChip + cw / 2, cy + 25, cw - 20, 19, '#B8B0D0', { lw: 0, shadow: false, w: 700 });
-        fitText(c, vLbl, cxChip + cw / 2, cy + 56, cw - 20, 25, cCol || '#FAF6EE', { lw: 0, shadow: false, w: 900 });
+        panel(c, cxChip, cy, cw, 76, cCol || col, 'rgba(26,21,46,.94)', 13, false);
+        fitText(c, kLbl, cxChip + cw / 2, cy + 24, cw - 20, 19, '#B8B0D0', { lw: 0, shadow: false, w: 700 });
+        fitText(c, vLbl, cxChip + cw / 2, cy + 54, cw - 20, 24, cCol || '#FAF6EE', { lw: 0, shadow: false, w: 900 });
       });
     }
     c.restore();
   }
 
-  // 组件 H：81 个决定减法矩阵看板 subtractionBoard（81 颗决策方块，讲到停掉/删掉/放弃时一半果断划除）
+  // 组件 H：81 个决定减法矩阵看板 subtractionBoard
   function subtractionBoard(c, t, t0, t1, cutAt, o = {}) {
     const a = fadeIO(t, t0, t1, .20, .22); if (a <= 0) return;
-    const x = o.x ?? 1330, y = o.y ?? 492, w = 920, h = 550;
+    const x = o.x ?? 1335, y = o.y ?? 492, w = 920, h = 550;
     const x0 = x - w / 2, y0 = y - h / 2;
     c.save(); c.globalAlpha = a;
     panel(c, x0, y0, w, h, '#FFD43B', 'rgba(14,11,26,.95)', 20);
     cardHeader(c, x0, y0, w, 'DECISIONS 复盘', '81 个真实拍板决定 · 加法 vs 减法', '#FFD43B');
 
-    // 左：9×9 = 81 颗决策矩阵
     const gx0 = x0 + 42, gy0 = y0 + 104, cell = 38, gap = 7;
     const appearN = Math.round(81 * easeOut3(seg01(t, t0 + .1, t0 + 1.1)));
     const cutN = t >= cutAt ? Math.round(40 * easeOut3(seg01(t, cutAt, cutAt + .9))) : 0;
@@ -1380,14 +1528,13 @@
       }
     }
 
-    // 右：统计结论卡
     const rx = x0 + 472, rw = 414;
-    panel(c, rx, y0 + 104, rw, 122, '#72C9FE', 'rgba(24,20,44,.92)', 15);
+    panel(c, rx, y0 + 104, rw, 122, '#72C9FE', 'rgba(24,20,44,.92)', 15, false);
     outlined(c, '做加法 · 追新风口', rx + rw / 2, y0 + 144, 24, '#72C9FE', { lw: 0, shadow: false, w: 900 });
     outlined(c, '连一半都不到（41 条）', rx + rw / 2, y0 + 188, 26, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
 
     const cutActive = t >= cutAt - .1;
-    panel(c, rx, y0 + 246, rw, 154, cutActive ? '#FF6B78' : 'rgba(255,255,255,.15)', 'rgba(28,16,28,.94)', 15);
+    panel(c, rx, y0 + 246, rw, 154, cutActive ? '#FF6B78' : 'rgba(255,255,255,.15)', 'rgba(28,16,28,.94)', 15, false);
     outlined(c, '停掉 · 删掉 · 放弃', rx + rw / 2, y0 + 290, 28, cutActive ? '#FF6B78' : '#8E88A8', { lw: 0, shadow: false, w: 900 });
     outlined(c, cutActive ? `果断砍掉  ${cutN} / 81 条` : '猜猜占了多少？', rx + rw / 2, y0 + 346, 30, cutActive ? '#FFD43B' : '#8E88A8', { lw: 0, shadow: false, w: 900 });
 
@@ -1398,19 +1545,57 @@
   // 组件 I：终章温柔松绑问答明信片 permissionQA
   function permissionQA(c, t, t0, t1, ansAt, o) {
     const a = fadeIO(t, t0, t1, .20, .24); if (a <= 0) return;
-    const x = o.x ?? 1320, y = o.y ?? 475, w = o.w ?? 920, h = o.h ?? 430;
+    const x = o.x ?? 1335, y = o.y ?? 485, w = o.w ?? 920, h = o.h ?? 440;
     const x0 = x - w / 2, y0 = y - h / 2;
     const col = o.col || '#FFD43B';
     c.save(); c.globalAlpha = a;
-    panel(c, x0, y0, w, h, col, 'rgba(18,14,30,.92)', 22);
+    panel(c, x0, y0, w, h, col, 'rgba(18,14,30,.93)', 22);
     cardHeader(c, x0, y0, w, o.badge || '实在话', o.kicker || '给屏幕前疲惫的你', col);
     fitText(c, o.q1 || '', x, y0 + 144, w - 80, 34, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
-    if (o.q2) fitText(c, o.q2, x, y0 + 196, w - 80, 34, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
+    if (o.q2) fitText(c, o.q2, x, y0 + 198, w - 80, 34, '#FAF6EE', { lw: 0, shadow: false, w: 800 });
     if (t >= ansAt - .08) {
       const p = easeBack(seg01(t, ansAt - .08, ansAt + .34));
-      c.save(); c.translate(x, y0 + 318); c.scale(p, p);
-      panel(c, -340, -56, 680, 112, col, 'rgba(255,212,59,.14)', 18);
+      c.save(); c.translate(x, y0 + 324); c.scale(p, p);
+      panel(c, -340, -56, 680, 112, col, 'rgba(255,212,59,.15)', 18, false);
       fitText(c, o.ans || '可以。', 0, 2, 620, o.ansSize || 62, col, { lw: 6, w: 900 });
+      c.restore();
+    }
+    c.restore();
+  }
+
+  // 组件 J：复古传奇 RPG 战斗实况宽屏 HUD（比奇城门砍稻草人 + 同屏跨代对比条）
+  function rpgBattleHUD(c, t, t0, t1, o = {}) {
+    const a = fadeIO(t, t0, t1, .18, .20); if (a <= 0) return;
+    c.save(); c.globalAlpha = a;
+    // 左上：10 岁少年黑哥状态栏
+    panel(c, 42, 102, 470, 118, '#FFD43B', 'rgba(16,12,26,.92)', 16);
+    outlined(c, 'Lv.1  10 岁的黑哥 · 新手乌木剑', 64, 134, 23, '#FFD43B', { align: 'left', lw: 0, shadow: false, w: 900 });
+    const expK = clamp01(.22 + (o.hits || 0) * .22);
+    c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(64, 162, 424, 24, 8); c.fill();
+    c.fillStyle = '#FFD43B'; c.beginPath(); c.roundRect(66, 164, 420 * expK, 20, 6); c.fill();
+    outlined(c, `经验值 EXP +${(o.hits || 0) * 2}  (比奇城郊外)`, 276, 174, 16, '#140A10', { lw: 0, shadow: false, mono: true, w: 900 });
+
+    // 右上：比奇城稻草人怪物血条
+    panel(c, 1408, 102, 470, 118, '#FF6B78', 'rgba(24,12,22,.92)', 16);
+    outlined(c, 'Lv.1  比奇城稻草人 [新手怪]', 1430, 134, 23, '#FF85A8', { align: 'left', lw: 0, shadow: false, w: 900 });
+    const hpK = Math.max(.18, 1 - (o.hits || 0) * .26);
+    c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(1430, 162, 424, 24, 8); c.fill();
+    c.fillStyle = '#FF5A5A'; c.beginPath(); c.roundRect(1432, 164, 420 * hpK, 20, 6); c.fill();
+    outlined(c, `HP  ${Math.round(hpK * 15)} / 15`, 1642, 174, 16, '#FAF6EE', { lw: 3, mono: true, w: 900 });
+
+    // 讲到“人家已经能做项目了”时，底部弹出跨代双栏反差横幅（留足阅读时长，不切碎镜头！）
+    if (o.compareAt && t >= o.compareAt - .12) {
+      const p = easeBack(seg01(t, o.compareAt - .12, o.compareAt + .30));
+      const bw = 1360, bh = 128, bx0 = 960 - bw / 2, by0 = 780;
+      c.save(); c.translate(960, by0 + bh / 2); c.scale(.9 + .1 * p, .9 + .1 * p); c.translate(-960, -(by0 + bh / 2));
+      panel(c, bx0, by0, bw, bh, '#FFD43B', 'rgba(14,11,26,.95)', 18);
+      panel(c, bx0 + 20, by0 + 18, 620, 92, '#FF9F43', 'rgba(34,20,28,.92)', 13, false);
+      outlined(c, '我的 10 岁：比奇城挥木剑砍稻草人 (+2 经验)', bx0 + 330, by0 + 64, 25, '#FFD43B', { lw: 0, shadow: false, w: 900 });
+      panel(c, bx0 + 720, by0 + 18, 620, 92, '#72C9FE', 'rgba(20,24,46,.92)', 13, false);
+      outlined(c, '00 后 10 岁：手写代码独立搓完整项目！', bx0 + 1030, by0 + 64, 25, '#72C9FE', { lw: 0, shadow: false, w: 900 });
+      c.fillStyle = '#140A10'; c.beginPath(); c.arc(960, by0 + 64, 28, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#FFD43B'; c.lineWidth = 3.5; c.stroke();
+      outlined(c, 'VS', 960, by0 + 65, 20, '#FFD43B', { lw: 0, shadow: false, w: 900 });
       c.restore();
     }
     c.restore();
@@ -1472,29 +1657,50 @@
   }
 
   function drawWorldHUD(c) {
-    for (const [x, y, z, txt, col] of TAGS) {
-      const p = VX.project(x, y, z, 4); if (!p || !p.vis || p.cz > 32) continue;
-      if (p.x < 60 || p.x > 1860 || p.y < 102 || p.y > 900) continue;
-      c.save(); c.font = `800 22px ${FONT}`; const w = c.measureText(txt).width + 26;
-      c.fillStyle = 'rgba(16,12,26,.86)'; c.beginPath(); c.roundRect(p.x - w / 2, p.y - 17, w, 34, 8); c.fill();
-      c.strokeStyle = col || '#FFD43B'; c.lineWidth = 2.4; c.stroke();
-      outlined(c, txt, p.x, p.y, 20, col || '#FFD43B', { lw: 0, shadow: false }); c.restore();
-    }
+    // 1. 先绘制气泡 BUBS（避开顶部 UI 与右侧面板，并写入碰撞保护区）
     for (const [x, y, z, txt, age, rem] of BUBS) {
       const p = VX.project(x, y, z, 4); if (!p || p.cz < .4 || p.cz > 36) continue;
       const a = Math.min(clamp01(age / .15), clamp01(rem / .18));
-      c.save(); c.globalAlpha = a; c.font = `800 25px ${FONT}`; const w = c.measureText(txt).width + 36;
-      const bx = Math.max(w / 2 + 24, Math.min(1920 - w / 2 - 24, p.x));
-      const by = Math.max(128, Math.min(872, p.y));
+      c.save(); c.globalAlpha = a; c.font = `800 24px ${FONT}`; const w = c.measureText(txt).width + 34;
+      let bx = Math.max(w / 2 + 28, Math.min(1920 - w / 2 - 28, p.x));
+      let by = Math.max(176, Math.min(868, p.y));
+      if (hitZone(bx - w / 2, by - 76, bx + w / 2, by - 26, 4)) {
+        // 若与顶部条重叠，轻微下移到安全带
+        if (!hitZone(bx - w / 2, 110, bx + w / 2, 160, 4)) by = 186;
+        else { c.restore(); continue; }
+      }
+      addZone(bx - w / 2, by - 78, bx + w / 2, by - 24, 'bubble');
       c.fillStyle = '#FAF6EE'; c.strokeStyle = '#140A10'; c.lineWidth = 4;
       c.beginPath(); c.roundRect(bx - w / 2, by - 76, w, 48, 12); c.fill(); c.stroke();
-      outlined(c, txt, bx, by - 52, 24, '#1A1428', { lw: 0, shadow: false }); c.restore();
+      outlined(c, txt, bx, by - 52, 23, '#1A1428', { lw: 0, shadow: false }); c.restore();
     }
+    // 2. 绘制 3D 浮动数字/标签 LBLS
     for (const [x, y, z, txt, size, col, age, rem] of LBLS) {
       const p = VX.project(x, y, z, 4); if (!p || p.cz < .4 || p.cz > 42) continue;
       const a = Math.min(clamp01(age / .16), clamp01(rem / .18));
-      const py = Math.max(125, Math.min(880, p.y));
-      c.save(); c.globalAlpha = a; outlined(c, txt, p.x, py, size || 32, col || '#FFD43B', { lw: 7 }); c.restore();
+      const sz = size || 32;
+      c.save(); c.font = `800 ${sz}px ${FONT}`;
+      const hw = c.measureText(txt).width / 2 + 12;
+      const py = Math.max(138, Math.min(872, p.y));
+      if (hitZone(p.x - hw, py - sz * .6, p.x + hw, py + sz * .6, 2)) { c.restore(); continue; }
+      addZone(p.x - hw, py - sz * .6, p.x + hw, py + sz * .6, 'lbl');
+      c.globalAlpha = a; outlined(c, txt, p.x, py, sz, col || '#FFD43B', { lw: 7 }); c.restore();
+    }
+    // 3. 最后绘制角色头顶铭牌 TAGS（遇到 slam/quote/banner/bubble/panel 或相邻铭牌碰撞时自动退让或隐藏，彻底零叠字！）
+    for (const [x, y, z, txt, col] of TAGS) {
+      const p = VX.project(x, y, z, 4); if (!p || !p.vis || p.cz > 32) continue;
+      if (p.x < 56 || p.x > 1864 || p.y < 104 || p.y > 896) continue;
+      c.save(); c.font = `800 21px ${FONT}`; const w = c.measureText(txt).width + 26;
+      const tx = Math.max(w / 2 + 16, Math.min(1920 - w / 2 - 16, p.x));
+      let ty = p.y;
+      if (hitZone(tx - w / 2, ty - 18, tx + w / 2, ty + 18, 5)) {
+        if (ty - 36 >= 104 && !hitZone(tx - w / 2, ty - 54, tx + w / 2, ty - 18, 5)) ty -= 36;
+        else { c.restore(); continue; }
+      }
+      addZone(tx - w / 2, ty - 18, tx + w / 2, ty + 18, 'tag');
+      c.fillStyle = 'rgba(16,12,26,.88)'; c.beginPath(); c.roundRect(tx - w / 2, ty - 17, w, 34, 8); c.fill();
+      c.strokeStyle = col || '#FFD43B'; c.lineWidth = 2.4; c.stroke();
+      outlined(c, txt, tx, ty, 20, col || '#FFD43B', { lw: 0, shadow: false }); c.restore();
     }
   }
 
@@ -1632,11 +1838,12 @@
   LOOP.px = 4;
   LOOP.len = D.len || 491.363;
   LOOP.overlay = (c, t) => {
+    HUD_ZONES.length = 0;
     post(c);
     const S = pickShot(t);
-    drawWorldHUD(c);
     if (S && S.ui) S.ui(c, t);
     progressRibbon(c, t);
+    drawWorldHUD(c);
     for (const [ft, col, a, d] of FLS) {
       const dt = t - ft; if (dt >= 0 && dt < d) { c.save(); c.globalAlpha = a * (1 - dt / d); c.fillStyle = col; c.fillRect(0, 0, 1920, 1080); c.restore(); }
     }
@@ -1646,13 +1853,13 @@
   LOOPS.pxBuquan = LOOP;
 
   window.BUQUAN = {
-    B, G, VX, D, IMG, K, CK, shot, P, A, AT, PE, LS, LE, sfx, edit, fillEdit, flash, CHAPTERS,
+    B, G, VX, D, IMG, K, CK, shot, P, A, AT, PE, LS, LE, sfx, edit, fillEdit, flash, CHAPTERS, HUD_ZONES,
     heige, wife, drawWifePortrait, clawd, model, ppl, scarecrow, prop, bubble, label,
     burst, riseSparks, orbitSparks, ringPulse, dataStream, firework, fireflies,
     seg01, sm, easeOut3, easeOut5, easeBack, lerp, hh, clamp01, fadeIO,
     outlined, fitText, panel, cardHeader, tagUI, slam, stamp, letterbox, chapterBanner, editorialQuote,
     worldScreen, kineticBars, threeLikesCard, midnightDial, holoBoard, worldSign, skyBeams, warmBokeh,
-    feedCascade, terminalIDE, vsSplitCard, journeyMap, pipelineChecklist, flipAlchemyCard, viralDashboard, subtractionBoard, permissionQA,
+    feedCascade, terminalIDE, vsSplitCard, journeyMap, pipelineChecklist, flipAlchemyCard, viralDashboard, subtractionBoard, permissionQA, rpgBattleHUD,
     ANXIETY, BIQI, DATA, VAULT, CLOCK, CONTRAST, SUNRISE,
     AMBER, WARM, SUN, ALARM, ICE, ROSE, VIOLET, DEEP, NIGHT, DUSK, GOLDEN, DAWN, DAY, FONT, MONO,
   };

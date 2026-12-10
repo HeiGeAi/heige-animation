@@ -269,14 +269,31 @@ def parse_script(raw_lines):
             continue
         disp = soften(raw)
         parts = [p.strip() for p in re.split(r"[，。！？；：、]+", disp) if p.strip()]
-        clean_parts = []
+        raw_parts = []
         for p in parts:
             p = re.sub(r"[「」“”‘’\"'《》]", "", p).strip()
             if not p:
                 continue
             for sp in split_long_clause(p, 19.2):
                 if sp:
-                    clean_parts.append(sp)
+                    raw_parts.append(sp)
+        # Merge ultra-short 1-2 char lead-ins (e.g. "可是" + "最近我刷到一条视频", "真的" + "一点关系都没有")
+        # when combined visual width stays compact (<= 13.5 chars), preventing 0.28s-0.32s 8-frame subtitle flashes.
+        LEAD_INS = {"可是", "真的", "她说", "我说", "黑哥"}
+        clean_parts = []
+        idx_p = 0
+        while idx_p < len(raw_parts):
+            cur_p = raw_parts[idx_p]
+            if (
+                cur_p in LEAD_INS
+                and idx_p + 1 < len(raw_parts)
+                and visual_len(cur_p + " " + raw_parts[idx_p + 1]) <= 13.5
+            ):
+                clean_parts.append(cur_p + " " + raw_parts[idx_p + 1])
+                idx_p += 2
+            else:
+                clean_parts.append(cur_p)
+                idx_p += 1
         w_for_align = re.sub(r"[「」“”‘’\"'《》，。！？；：、\s]+", "", raw)
         w_for_disp = soften(w_for_align)
         if w_for_disp:
@@ -381,8 +398,13 @@ def main():
             cursor = end_pos
 
     for i in range(len(out_cues) - 1):
-        if out_cues[i + 1][0] - out_cues[i][1] < 0.35:
+        gap_next = out_cues[i + 1][0] - out_cues[i][1]
+        cue_dur = out_cues[i][1] - out_cues[i][0]
+        if gap_next < 0.35:
             out_cues[i][1] = out_cues[i + 1][0]
+        elif cue_dur < 0.60 and gap_next > 0.08:
+            # Hold brief standalone answers (e.g. "可以") slightly into trailing pause so they never flash <0.5s
+            out_cues[i][1] = round(min(out_cues[i + 1][0] - 0.04, out_cues[i][0] + 0.65), 3)
         if out_cues[i][1] > out_cues[i + 1][0]:
             out_cues[i][1] = out_cues[i + 1][0]
     if out_cues:
