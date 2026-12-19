@@ -16,10 +16,11 @@
 //   Music: --audio=assets/song.mp3 (or PROJECT.audio) is muxed into --clip and --encode. Other flags: --fps=24,
 //   --chrome=<path to Chrome/Chromium>.
 import puppeteer from 'puppeteer-core';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { pipeline } from 'node:stream/promises';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, renameSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, renameSync, readdirSync, rmSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 
@@ -40,11 +41,56 @@ const fps = Number(args.fps ?? 24);
 if (!Number.isFinite(fps) || fps <= 0) throw new Error('--fps must be a positive number');
 const FRAMES_DIR = 'out/frames';
 const FRAME_JOB = join(FRAMES_DIR, 'latest.json');
-const run = (cmd, a) => new Promise((resolve, reject) => {
-  const child = spawn(cmd, a, { stdio: 'inherit' });
-  child.once('error', reject);
-  child.once('close', code => code === 0 ? resolve() : reject(new Error(cmd + ' exited ' + code)));
-});
+// A temporary output bypasses FFmpeg's own same-file check. Compare file
+// identity as well as path spelling so aliases cannot replace the audio source.
+function checkAudioDestination(audio, out) {
+  if (!audio) return;
+  const input = audio.startsWith('file:') ? audio.slice(5) : audio;
+  if (/^[a-z][a-z0-9+.-]+:/i.test(input)) return; // non-file inputs, e.g. https:
+  const options = { bigint: true, throwIfNoEntry: false };
+  const source = statSync(input, options);
+  const destination = statSync(out, options);
+  if (resolve(input) === resolve(out) ||
+      (source && destination && source.dev === destination.dev && source.ino === destination.ino)) {
+    throw new Error('Audio input and output must be different files.');
+  }
+}
+
+// Both input modes publish only a complete movie. Keep the old destination until
+// FFmpeg has closed, the input has drained and ffprobe has counted the video packets.
+async function encodeVideo(out, count, audio, flags, frames) {
+  checkAudioDestination(audio, out);
+  mkdirSync(dirname(out), { recursive: true });
+  const temporary = join(dirname(out), '.' + randomUUID() + '.tmp' + extname(out));
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-xerror', ...flags, temporary], {
+    stdio: [frames ? 'pipe' : 'ignore', 'inherit', 'inherit'],
+  });
+  const done = new Promise((resolve, reject) => {
+    ff.once('error', reject);
+    ff.once('close', (code, signal) => {
+      if (code !== 0) reject(new Error('ffmpeg exited ' + (signal || code)));
+      else if (frames && !ff.stdin.writableFinished) reject(new Error('ffmpeg closed before input finished'));
+      else resolve();
+    });
+  });
+  try {
+    await Promise.all([done, frames && pipeline(frames, ff.stdin)]);
+    const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets',
+      '-show_entries', 'stream=nb_read_packets', '-of', 'json', temporary], { encoding: 'utf8' });
+    const actual = Number(JSON.parse(probe).streams?.[0]?.nb_read_packets);
+    if (actual !== count) throw new Error(`Expected ${count} video frames, got ${actual}`);
+    checkAudioDestination(audio, out);
+    renameSync(temporary, out);
+  } catch (error) {
+    // A render exception or broken pipe must also stop the encoder before cleanup.
+    if (ff.exitCode === null && !ff.signalCode) ff.kill('SIGKILL');
+    await done.catch(() => {});
+    rmSync(temporary, { force: true });
+    throw error;
+  }
+  console.log('wrote ' + out);
+}
+
 const times = s => String(s).split(',').map(Number);
 const span = s => String(s).split(':').map(Number);
 // comma-separated fields, keeping commas inside parentheses ('PLK.MX(1.38),PLK.WL,500,300'); numbers stay numbers
@@ -94,15 +140,13 @@ if (args.encode) {
   const out = args.out || 'out/video.mp4';
   const count = job.last - job.first + 1;
   const audio = args.audio ?? job.audio;
-  mkdirSync(dirname(out), { recursive: true });
   console.log('encoding ' + count + ' frames → ' + out + (audio ? ' with ' + audio : ''));
-  await run('ffmpeg', ['-y', '-loglevel', 'error', '-stats', '-framerate', String(rate),
+  await encodeVideo(out, count, audio, ['-stats', '-framerate', String(rate),
     '-start_number', String(job.first), '-i', join(job.dir, 'f%05d.jpg'),
     ...(audio ? ['-ss', String(job.first / job.fps), '-t', String(count / rate), '-i', audio,
       '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest'] : []),
     '-frames:v', String(count), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
-    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out]);
-  console.log('wrote ' + out);
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart']);
   process.exit(0);
 }
 
@@ -132,7 +176,7 @@ async function openPage(tag = '', files) {
   await page.waitForFunction('window.ready === true', { timeout: 60000 });
   if (args.loop) {
     const ok = await page.evaluate(name => { if (!LOOPS[name]) return false; window.LOOP = LOOPS[name]; return true; }, args.loop);
-    if (!ok) { console.error(`no loop named "${args.loop}"`); process.exit(1); }
+    if (!ok) throw new Error(`no loop named "${args.loop}"`);
   }
   if (args.mip) {   // --mip=1: voxel anti-moiré mip sampling, for before/after checks on scenes that don't turn it on themselves
     await page.evaluate(k => { if (typeof VX !== 'undefined') VX.setMip(k); }, +args.mip);
@@ -228,22 +272,27 @@ if (args.sheet || args.strip) {
     throw error;
   }
 } else if (args.clip) {
-  const page = await openPage(), len = await lengthOf(page);
-  const [a, b] = args.range ? span(args.range) : typeof args.clip === 'string' ? span(args.clip) : [0, len];
-  const audio = args.audio || await page.evaluate(() => PROJECT.audio || '');
-  const out = args.out || 'out/clip.mp4'; mkdirSync(dirname(out), { recursive: true });
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    ...(audio ? ['-ss', String(a), '-t', String(b - a), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest'] : []),
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out],
-    { stdio: ['pipe', 'inherit', 'inherit'] });
-  const n = Math.round((b - a) * fps), start = Date.now();
-  for (let i = 0; i < n; i++) {
-    const buf = await frameOf(page, a + i / fps, 'image/jpeg', .93);
-    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-    if (i % 24 === 0 || i === n - 1) console.log(`frame ${i + 1}/${n}  ${((Date.now() - start) / (i + 1)).toFixed(0)} ms/frame`);
+  try {
+    const page = await openPage(), len = await lengthOf(page);
+    const [a, b] = args.range ? span(args.range) : typeof args.clip === 'string' ? span(args.clip) : [0, len];
+    const n = Math.round((b - a) * fps);
+    if (!Number.isSafeInteger(n) || n < 1 || a < 0) throw new Error('Expected a non-empty clip range.');
+    const audio = args.audio || await page.evaluate(() => typeof PROJECT === 'undefined' ? '' : PROJECT.audio || '');
+    const out = args.out || 'out/clip.mp4';
+    async function* frames() {
+      const start = Date.now();
+      for (let i = 0; i < n; i++) {
+        yield await frameOf(page, a + i / fps, 'image/jpeg', .93);
+        if (i % 24 === 0 || i === n - 1) console.log(`frame ${i + 1}/${n}  ${((Date.now() - start) / (i + 1)).toFixed(0)} ms/frame`);
+      }
+    }
+    await encodeVideo(out, n, audio, ['-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+      ...(audio ? ['-ss', String(a), '-t', String(b - a), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest'] : []),
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'], frames());
+  } catch (error) {
+    await browser.close();
+    throw error;
   }
-  ff.stdin.end(); await new Promise(r => ff.on('close', r));
-  console.log(`wrote ${out}`);
 } else {
   console.log('nothing to do: see the usage notes at the top of render.mjs');
 }
