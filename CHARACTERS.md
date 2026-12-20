@@ -1,6 +1,6 @@
 # 角色形象说明
 
-代码按 [LICENSE](LICENSE)（MIT）使用。角色形象分三类：
+HeiGeAi 原创像素后端及新增代码适用 [MITNC-1.0](LICENSE)，上游代码保留 [MIT](NOTICE.md)。角色形象分三类：
 
 | 角色 | 归属 | 怎么用 |
 |---|---|---|

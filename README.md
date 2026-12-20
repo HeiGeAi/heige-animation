@@ -17,7 +17,11 @@
 node render.mjs --page=pixel.html --loop=pxHeigeViews --stills=0.5 --out=out/pixel/heige_views
 ```
 
-**授权：** 代码沿用上游的 MIT（见 [LICENSE](LICENSE)）。角色形象另有约定，见 [CHARACTERS.md](CHARACTERS.md)。
+**代码许可**
+
+HeiGeAi 原创的像素后端及新增代码采用 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)。第 2 条排除 Anthropic 等主体。ClaudeAnimationBase 上游代码、其他作者的贡献和此前的 MIT 版本保留[原 MIT 许可与版权声明](NOTICE.md)。角色形象另见 [CHARACTERS.md](CHARACTERS.md)。
+
+Only HeiGeAi’s original pixel back end and additions are covered by [MITNC-1.0](LICENSE). Upstream code and earlier MIT versions retain the [original MIT terms and copyright notices](NOTICE.md).
 
 The original English README follows.
 
