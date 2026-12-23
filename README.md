@@ -43,7 +43,7 @@ The model storyboards first, builds shot by shot, renders contact sheets to chec
 
 ## Run it yourself
 
-You need Node.js, Google Chrome and FFmpeg with ffprobe. Both `--clip` and `--encode` require separate audio input and output files. They reject matching paths, symlinks and hard links to the same local source, including audio selected by the project or saved frame job. They also check the encoded frame count before replacing the destination. Run `node --test tests/*.test.mjs` to exercise both paths with a local canvas.
+You need Node.js, Google Chrome and FFmpeg with ffprobe. Use `--chrome=<path>` or `CHROME_PATH` to pin an executable. The renderer also checks Playwright browser caches, including `PLAYWRIGHT_BROWSERS_PATH`. Both `--clip` and `--encode` require separate audio input and output files. They reject matching paths, symlinks and hard links to the same local source, including percent-encoded file URLs and audio selected by the project or saved frame job. A frame job stores its audio source in `out/frames/latest.json`. Keep this local file private when using signed audio URLs. They also check the encoded frame count before replacing the destination. Run `node --test tests/*.test.mjs` to exercise both paths with a local canvas.
 
 Without a dedicated GPU, p5.brush's watercolour fills make render times fairly slow, measured in seconds per frame. If you're running on integrated graphics, I recommend asking the model to avoid those fills and replace them with something else appropriate. (I love the look of the watercolours, though.)
 

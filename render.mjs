@@ -24,29 +24,71 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 
-const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
-const CHROMES = [args.chrome, process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-  ...playwrightChromes()];
-// Chromium builds Playwright downloaded (~/.cache/ms-playwright/chromium-NNNN), newest first
-function playwrightChromes() {
-  const dir = `${homedir()}/.cache/ms-playwright`;
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter(n => /^chromium-\d+$/.test(n)).sort((a, b) => b.split('-')[1] - a.split('-')[1])
-    .map(n => `${dir}/${n}/chrome-linux64/chrome`);
+const args = Object.fromEntries(process.argv.slice(2).map(raw => {
+  const arg = raw.replace(/^--/, '');
+  const split = arg.indexOf('=');
+  return split < 0 ? [arg, true] : [arg.slice(0, split), arg.slice(split + 1)];
+}));
+
+function browserFile(file) {
+  return typeof file === 'string' && statSync(file, { throwIfNoEntry: false })?.isFile();
 }
-const CHROME = CHROMES.find(p => p && existsSync(p));
+
+// Playwright's full Chromium and headless shell use different names and layouts.
+function playwrightChrome(cache) {
+  if (!cache || cache === '0' || !existsSync(cache)) return;
+  try {
+    const builds = readdirSync(cache)
+      .filter(n => /^chromium(?:_headless_shell)?-\d+$/.test(n))
+      .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+    for (const build of builds) {
+      const dir = join(cache, build);
+      for (const folder of readdirSync(dir, { withFileTypes: true })) {
+        if (!folder.isDirectory()) continue;
+        const base = join(dir, folder.name);
+        const found = ['chrome-headless-shell', 'chrome-headless-shell.exe', 'headless_shell',
+          'headless_shell.exe', 'chrome', 'chrome.exe', 'Chromium.app/Contents/MacOS/Chromium',
+          'Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing']
+          .map(file => join(base, file)).find(browserFile);
+        if (found) return found;
+      }
+    }
+  } catch {
+    // The cache is optional and may be inaccessible or mid-update.
+  }
+}
+
+const defaultCache = process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches')
+  : process.platform === 'win32' ? process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
+  : process.env.XDG_CACHE_HOME || join(homedir(), '.cache');
+const CHROME = !args.encode && ([args.chrome, process.env.CHROME_PATH].find(browserFile)
+  ?? playwrightChrome(process.env.PLAYWRIGHT_BROWSERS_PATH)
+  ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(browserFile)
+  ?? playwrightChrome(join(defaultCache, 'ms-playwright')));
 if (!args.encode && !CHROME) { console.error('Chrome not found: pass --chrome=<path> or set CHROME_PATH'); process.exit(1); }
 const fps = Number(args.fps ?? 24);
 if (!Number.isFinite(fps) || fps <= 0) throw new Error('--fps must be a positive number');
 const FRAMES_DIR = 'out/frames';
 const FRAME_JOB = join(FRAMES_DIR, 'latest.json');
+// Resolve file URLs once so the overwrite guard and FFmpeg see the same path.
+// A remote URL must keep its query string and must not be resolved against cwd.
+const isRemote = value => /^[a-z][a-z0-9+.-]*:/i.test(value) && !/^[a-z]:[\\/]/i.test(value);
+function audioInput(value) {
+  if (!value) return '';
+  if (typeof value !== 'string') throw new Error('Expected --audio=<path or URL>.');
+  if (/^file:/i.test(value)) {
+    if (/^file:(?:\/|[a-z]:[\\/])/i.test(value)) return fileURLToPath(value);
+    // FFmpeg also accepts file:relative/path.
+    return fileURLToPath(new URL(value.slice(5), pathToFileURL(resolve('.')).href + '/'));
+  }
+  return isRemote(value) ? value : resolve(value);
+}
+
 // A temporary output bypasses FFmpeg's own same-file check. Compare file
 // identity as well as path spelling so aliases cannot replace the audio source.
-function checkAudioDestination(audio, out) {
-  if (!audio) return;
-  const input = audio.startsWith('file:') ? audio.slice(5) : audio;
-  if (/^[a-z][a-z0-9+.-]+:/i.test(input)) return; // non-file inputs, e.g. https:
+function checkAudioDestination(input, out) {
+  if (!input || isRemote(input)) return;
   const options = { bigint: true, throwIfNoEntry: false };
   const source = statSync(input, options);
   const destination = statSync(out, options);
@@ -139,8 +181,8 @@ if (args.encode) {
   const rate = args.fps === undefined ? job.fps : fps;
   const out = args.out || 'out/video.mp4';
   const count = job.last - job.first + 1;
-  const audio = args.audio ?? job.audio;
-  console.log('encoding ' + count + ' frames → ' + out + (audio ? ' with ' + audio : ''));
+  const audio = audioInput(args.audio ?? job.audio);
+  console.log('encoding ' + count + ' frames → ' + out + (audio ? ' with audio' : ''));
   await encodeVideo(out, count, audio, ['-stats', '-framerate', String(rate),
     '-start_number', String(job.first), '-i', join(job.dir, 'f%05d.jpg'),
     ...(audio ? ['-ss', String(job.first / job.fps), '-t', String(count / rate), '-i', audio,
@@ -160,11 +202,11 @@ const gpu = args['soft-gl'] ? ['--use-angle=swiftshader', '--enable-unsafe-swift
   : process.platform === 'win32' ? ['--use-angle=d3d11'] : process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle'];
 // Ubuntu 23.10+ blocks Chrome's user-namespace sandbox; headless rendering of local files doesn't need it.
 const sandbox = process.platform === 'linux' ? ['--no-sandbox'] : [];
+const pageFile = resolve(args.page || 'studio.html');
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: true, protocolTimeout: 0,
   args: [...sandbox, '--allow-file-access-from-files', '--ignore-gpu-blocklist', ...gpu, '--enable-gpu-rasterization', '--window-size=1920,1080', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
 });
-const pageFile = resolve(args.page || 'studio.html');
 async function openPage(tag = '', files) {
   const page = await browser.newPage();
   page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log(`[page${tag}]`, m.text()); });
@@ -193,36 +235,40 @@ const frameOf = async (page, t, type, q) => {
 // the length of whatever is being rendered: a loop's .len, or the video's duration
 const lengthOf = page => page.evaluate(() => window.LOOP ? window.LOOP.len : DUR);
 
-if (args.sheet || args.strip) {
-  const page = await openPage(), out = args.out || 'out/sheet.jpg'; mkdirSync(dirname(out), { recursive: true });
-  let ts;
-  if (args.strip) { const [a, b] = span(args.strip); ts = []; for (let i = Math.round(a * fps); i <= Math.round(b * fps); i++) ts.push(i / fps); }
-  else ts = times(args.sheet);
-  const crop = args.crop ? times(args.crop) : null, at = args['crop-at'] ? fields(args['crop-at']) : null;
-  const { url, ms } = await page.evaluate((ts, c, w, crop, at) => window.renderSheet(ts, c, w, crop, at), ts, +(args.cols || (args.strip ? 6 : 3)), +(args.w || (args.strip ? 320 : 640)), crop, at);
-  writeFileSync(out, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
-  console.log(`${out}  (${ts.length} frames)  ms/frame: ${ms.join(' ')}`);
-} else if (args.stills) {
-  const page = await openPage(), out = args.out || 'out/stills'; mkdirSync(out, { recursive: true });
-  console.log('GPU:', await page.evaluate(() => window.gpuInfo()));
-  for (const s of times(args.stills)) {
-    const t0 = Date.now(), buf = await frameOf(page, s, 'image/png');
-    const f = `${out}/t${s.toFixed(2).replace('.', '_')}.png`; writeFileSync(f, buf);
-    console.log(`${f}  ${Date.now() - t0} ms`);
-  }
-} else if (args.png) {
-  // PNG sequence (for GIFs): a loop's full cycle (frame n equals frame 0, so it isn't rendered), or --range=a:b.
-  const probe = await openPage(), len = await lengthOf(probe); await probe.close();
-  const [a, b] = args.range ? span(args.range) : [0, len], n = Math.round((b - a) * fps);
-  const out = args.out || `out/${args.loop ? 'loop_' + args.loop : 'png'}`, workers = +(args.workers || 3); mkdirSync(out, { recursive: true });
-  let next = 0; const start = Date.now();
-  await Promise.all(Array.from({ length: workers }, async (_, w) => {
-    const page = await openPage('#' + w);
-    while (next < n) { const i = next++; writeFileSync(`${out}/f${String(i).padStart(4, '0')}.png`, await frameOf(page, a + i / fps, 'image/png')); }
-  }));
-  console.log(`${n} frames → ${out}  (${((Date.now() - start) / n).toFixed(0)} ms/frame)`);
-} else if (args.frames) {
-  try {
+try {
+  if (args.sheet || args.strip) {
+    const page = await openPage(), out = args.out || 'out/sheet.jpg'; mkdirSync(dirname(out), { recursive: true });
+    let ts;
+    if (args.strip) { const [a, b] = span(args.strip); ts = []; for (let i = Math.round(a * fps); i <= Math.round(b * fps); i++) ts.push(i / fps); }
+    else ts = times(args.sheet);
+    const crop = args.crop ? times(args.crop) : null, at = args['crop-at'] ? fields(args['crop-at']) : null;
+    const { url, ms } = await page.evaluate((ts, c, w, crop, at) => window.renderSheet(ts, c, w, crop, at), ts, +(args.cols || (args.strip ? 6 : 3)), +(args.w || (args.strip ? 320 : 640)), crop, at);
+    writeFileSync(out, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+    console.log(`${out}  (${ts.length} frames)  ms/frame: ${ms.join(' ')}`);
+  } else if (args.stills) {
+    const page = await openPage(), out = args.out || 'out/stills'; mkdirSync(out, { recursive: true });
+    console.log('GPU:', await page.evaluate(() => window.gpuInfo()));
+    for (const s of times(args.stills)) {
+      const t0 = Date.now(), buf = await frameOf(page, s, 'image/png');
+      const f = `${out}/t${s.toFixed(2).replace('.', '_')}.png`; writeFileSync(f, buf);
+      console.log(`${f}  ${Date.now() - t0} ms`);
+    }
+  } else if (args.png) {
+    // PNG sequence (for GIFs): a loop's full cycle (frame n equals frame 0, so it isn't rendered), or --range=a:b.
+    const probe = await openPage(), len = await lengthOf(probe); await probe.close();
+    const [a, b] = args.range ? span(args.range) : [0, len], n = Math.round((b - a) * fps);
+    const out = args.out || `out/${args.loop ? 'loop_' + args.loop : 'png'}`, workers = Number(args.workers ?? 3);
+    if (!Number.isSafeInteger(n) || n < 1 || a < 0 || !Number.isSafeInteger(workers) || workers < 1) {
+      throw new Error('Expected a non-empty PNG range and a positive worker count.');
+    }
+    mkdirSync(out, { recursive: true });
+    let next = 0; const start = Date.now();
+    await Promise.all(Array.from({ length: Math.min(workers, n) }, async (_, w) => {
+      const page = await openPage('#' + w);
+      while (next < n) { const i = next++; writeFileSync(`${out}/f${String(i).padStart(4, '0')}.png`, await frameOf(page, a + i / fps, 'image/png')); }
+    }));
+    console.log(`${n} frames → ${out}  (${((Date.now() - start) / n).toFixed(0)} ms/frame)`);
+  } else if (args.frames) {
     // Reuse a frame only when the inputs to the renderer are unchanged.
     const files = new Set([pageFile, fileURLToPath(import.meta.url)]);
     const probe = await openPage('', files);
@@ -246,9 +292,9 @@ if (args.sheet || args.strip) {
     }
     const id = hash.digest('hex');
     const dir = join(FRAMES_DIR, id);
-    const audio = args.audio ?? projectAudio;
+    const audio = audioInput(args.audio ?? projectAudio);
     mkdirSync(dir, { recursive: true });
-    atomicWrite(FRAME_JOB, JSON.stringify({ id, first, last, fps, audio: audio ? resolve(audio) : '' }));
+    atomicWrite(FRAME_JOB, JSON.stringify({ id, first, last, fps, audio }));
 
     const todo = [];
     for (let i = first; i <= last; i++) if (!hasFrame(dir, i)) todo.push(i);
@@ -267,17 +313,12 @@ if (args.sheet || args.strip) {
         }
       }
     }));
-  } catch (error) {
-    await browser.close();
-    throw error;
-  }
-} else if (args.clip) {
-  try {
+  } else if (args.clip) {
     const page = await openPage(), len = await lengthOf(page);
     const [a, b] = args.range ? span(args.range) : typeof args.clip === 'string' ? span(args.clip) : [0, len];
     const n = Math.round((b - a) * fps);
     if (!Number.isSafeInteger(n) || n < 1 || a < 0) throw new Error('Expected a non-empty clip range.');
-    const audio = args.audio || await page.evaluate(() => typeof PROJECT === 'undefined' ? '' : PROJECT.audio || '');
+    const audio = audioInput(args.audio ?? await page.evaluate(() => typeof PROJECT === 'undefined' ? '' : PROJECT.audio || ''));
     const out = args.out || 'out/clip.mp4';
     async function* frames() {
       const start = Date.now();
@@ -289,11 +330,9 @@ if (args.sheet || args.strip) {
     await encodeVideo(out, n, audio, ['-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
       ...(audio ? ['-ss', String(a), '-t', String(b - a), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest'] : []),
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'], frames());
-  } catch (error) {
-    await browser.close();
-    throw error;
+  } else {
+    console.log('nothing to do: see the usage notes at the top of render.mjs');
   }
-} else {
-  console.log('nothing to do: see the usage notes at the top of render.mjs');
+} finally {
+  await browser.close();
 }
-await browser.close();

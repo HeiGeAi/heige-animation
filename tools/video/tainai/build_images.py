@@ -9,21 +9,25 @@ Build zero-green, privacy-safe, URL-free real-world evidence images for V075 (px
   * hbr: https://hbr.org/2007/09/performing-a-project-premortem
   * deepmind: https://arxiv.org/abs/2310.01798
 - Enforces strict 0-green-pixel guarantee on every image and writes:
-  1) /Users/blakexu/Documents/项目管理/问问黑哥/视频/075-80岁太奶AI邪修/04-素材/真实证据图/*.jpg
-  2) /Users/blakexu/Documents/项目管理/开源项目/heige-animation/src/pixel/scenes/tainai_img.js
+  1) out/video/tainai/assets/*.jpg (override with TAINAI_ASSET_DIR)
+  2) src/pixel/scenes/tainai_img.js
+
+Supply the three V060 inputs in out/video/tainai/v060_shots or set TAINAI_V060_SHOTS.
 """
 import base64
 import io
 import json
 import os
 import subprocess
+from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = "/Users/blakexu/Documents/项目管理/开源项目/heige-animation"
-V060_SHOTS = "/Users/blakexu/Documents/项目管理/问问黑哥/视频/060-AI一本正经瞎编/04-素材/实测/截图"
-RAW_SHOTS_DIR = os.path.join(ROOT, "out/video/tainai/raw_shots")
-OUT_ASSET_DIR = "/Users/blakexu/Documents/项目管理/问问黑哥/视频/075-80岁太奶AI邪修/04-素材/真实证据图"
+ROOT = Path(__file__).resolve().parents[3]
+WORK_DIR = ROOT / "out/video/tainai"
+V060_SHOTS = Path(os.environ.get("TAINAI_V060_SHOTS") or WORK_DIR / "v060_shots").expanduser()
+RAW_SHOTS_DIR = WORK_DIR / "raw_shots"
+OUT_ASSET_DIR = Path(os.environ.get("TAINAI_ASSET_DIR") or WORK_DIR / "assets").expanduser()
 OUT_JS = os.path.join(ROOT, "src/pixel/scenes/tainai_img.js")
 CAPTURE_JS = os.path.join(ROOT, "tools/video/tainai/capture_real_sources.mjs")
 
@@ -148,6 +152,8 @@ def encode_zero_green_jpeg(im: Image.Image, quality: int) -> bytes:
 
 
 def main():
+    if not V060_SHOTS.is_dir():
+        raise SystemExit(f"Missing screenshot directory {V060_SHOTS}. Set TAINAI_V060_SHOTS.")
     os.makedirs(OUT_ASSET_DIR, exist_ok=True)
     imgs = {}
     imgs.update(crop_real_shots())

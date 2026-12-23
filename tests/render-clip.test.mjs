@@ -4,7 +4,7 @@ import { linkSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, 
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const renderer = fileURLToPath(new URL('../render.mjs', import.meta.url));
 
@@ -175,4 +175,41 @@ test('encode protects saved and explicit audio paths, including aliases', (t) =>
   const result = run('--encode');
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(readFileSync(input), original);
+});
+
+test('encoded file URLs, equals signs and saved audio share the same overwrite check', (t) => {
+  const { cwd, run } = fixture(t);
+  const source = audioSource(cwd);
+  const named = join(cwd, '音 轨=1.mp4');
+  linkSync(source, named);
+  const original = readFileSync(source);
+  const url = pathToFileURL(named).href;
+  rejectOverwrite(run('--clip', ['--audio=' + url, '--out=' + source]), source, original);
+  const frames = run('--frames', ['--workers=1', '--audio=' + url]);
+  assert.equal(frames.status, 0, frames.stderr);
+  rejectOverwrite(run('--encode', ['--out=' + named]), named, original);
+  const copy = join(cwd, '副本=2.mp4');
+  const result = run('--encode', ['--out=' + copy]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(readFileSync(copy).length > 100);
+  assert.deepEqual(readFileSync(named), original);
+});
+
+test('frame jobs preserve complete remote audio URLs without fetching them', (t) => {
+  const { cwd, run } = fixture(t);
+  const audio = 'https://example.test/music?a=1&b=2';
+  const result = run('--frames', ['--workers=1', '--audio=' + audio]);
+  assert.equal(result.status, 0, result.stderr);
+  const job = JSON.parse(readFileSync(join(cwd, 'out/frames/latest.json'), 'utf8'));
+  assert.equal(job.audio, audio);
+});
+
+test('PNG sequences reject zero workers or empty ranges before reporting success', t => {
+  const { cwd, run } = fixture(t);
+  for (const invalid of ['--workers=0', '--range=0:0']) {
+    const result = run('--png', ['--out=' + join(cwd, 'sequence'), invalid]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /range|worker/i);
+    assert.doesNotMatch(result.stdout, /frames →/);
+  }
 });
